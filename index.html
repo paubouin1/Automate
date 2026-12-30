@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Automate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Automate">
+<meta name="theme-color" content="#15171c">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root { --fond:#15171c; --carte:#1e2128; --trait:#2c313b; --texte:#e7e9ee; --doux:#9aa1ae; --tresdoux:#6b7280; --accent:#7aa2f7; --alerte:#f0736a; --moi:#2a3550; }
+@media (prefers-color-scheme: light) { :root { --fond:#f6f5f2; --carte:#ffffff; --trait:#dedbd3; --texte:#1d1f24; --doux:#5d6470; --tresdoux:#8a909b; --accent:#2f5fd0; --alerte:#c23a30; --moi:#dfe7fb; } }
+* { box-sizing:border-box; }
+html, body { height:100%; margin:0; }
+body { background:var(--fond); color:var(--texte); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display:flex; flex-direction:column; height:100dvh; -webkit-text-size-adjust:100%; }
+header { display:flex; align-items:center; gap:.5rem; padding:calc(.5rem + env(safe-area-inset-top)) .75rem .5rem; border-bottom:1px solid var(--trait); background:var(--carte); }
+header h1 { font-size:1rem; margin:0; font-weight:600; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#activite { font-size:.75rem; color:var(--doux); min-width:4.5rem; text-align:right; }
+button { font:inherit; color:var(--texte); background:var(--carte); border:1px solid var(--trait); border-radius:.6rem; padding:.45rem .7rem; cursor:pointer; }
+button:active { transform:translateY(1px); }
+button.principal { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+button.danger { color:var(--alerte); }
+#journal { flex:1; overflow-y:auto; padding:.75rem; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.l { margin:.3rem 0; max-width:60rem; overflow-wrap:anywhere; }
+.l .h { color:var(--tresdoux); font-size:.7rem; margin-right:.4rem; font-variant-numeric:tabular-nums; }
+.l .n { font-weight:700; }
+.l.parole { font-size:1.02rem; margin:.55rem 0; }
+.l.pensee, .l.reve { font-style:italic; opacity:.78; font-size:.93rem; }
+.l.niveau { font-size:.78rem; opacity:.7; }
+.l.sys { color:var(--doux); font-size:.82rem; }
+.l.erreur { color:var(--alerte); font-size:.85rem; }
+.l.evenement { font-weight:700; }
+.l.humain { background:var(--moi); border-radius:.9rem .9rem .2rem .9rem; padding:.45rem .7rem; margin:.6rem 0 .6rem auto; width:fit-content; max-width:85%; }
+.bloc { border:1px solid var(--trait); border-left-width:3px; border-radius:.5rem; padding:.5rem .7rem; margin:.6rem 0; font-size:.82rem; color:var(--doux); background:var(--carte); }
+.bloc b { display:block; color:var(--texte); margin-bottom:.25rem; }
+.bloc div { margin:.12rem 0; }
+#outils { display:flex; gap:.4rem; padding:.4rem .75rem 0; overflow-x:auto; scrollbar-width:none; }
+#outils::-webkit-scrollbar { display:none; }
+#outils button { font-size:.82rem; padding:.3rem .65rem; white-space:nowrap; border-radius:999px; }
+#outils button.actif { background:var(--accent); border-color:var(--accent); color:#fff; }
+form#saisie { display:flex; gap:.5rem; padding:.5rem .75rem calc(.5rem + env(safe-area-inset-bottom)); }
+#texte { flex:1; font:inherit; font-size:16px; color:var(--texte); background:var(--carte); border:1px solid var(--trait); border-radius:1rem; padding:.55rem .8rem; resize:none; max-height:8rem; min-height:2.6rem; }
+#texte:focus, input:focus, textarea:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+dialog { width:min(38rem, 100vw); max-width:100vw; max-height:100dvh; height:100dvh; margin:0 auto; border:0; padding:0; background:var(--fond); color:var(--texte); }
+dialog::backdrop { background:rgba(0,0,0,.5); }
+.dtete { position:sticky; top:0; display:flex; align-items:center; gap:.5rem; padding:calc(.6rem + env(safe-area-inset-top)) .9rem .6rem; background:var(--carte); border-bottom:1px solid var(--trait); z-index:1; }
+.dtete h2 { flex:1; margin:0; font-size:1.05rem; }
+.dcorps { padding:.3rem .9rem calc(2rem + env(safe-area-inset-bottom)); }
+fieldset { border:1px solid var(--trait); border-radius:.7rem; margin:1rem 0; padding:.6rem .8rem .8rem; }
+legend { font-weight:600; padding:0 .3rem; }
+label { display:block; margin:.6rem 0 .2rem; font-size:.88rem; color:var(--doux); }
+label.ligne { display:flex; align-items:center; gap:.5rem; color:var(--texte); font-size:.95rem; }
+input[type=text], input[type=password], input[type=number], textarea { width:100%; font:inherit; font-size:16px; color:var(--texte); background:var(--carte); border:1px solid var(--trait); border-radius:.5rem; padding:.45rem .6rem; }
+textarea { min-height:7rem; font-family:ui-monospace, Menlo, monospace; font-size:13px; }
+input[type=checkbox] { width:1.15rem; height:1.15rem; }
+.deux { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+.aide { font-size:.8rem; color:var(--tresdoux); margin:.25rem 0 0; }
+.rang { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.6rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre">Automate</h1>
+  <span id="activite" aria-live="polite"></span>
+  <button id="b-reglages" aria-label="Réglages">Réglages</button>
+</header>
+<main id="journal" aria-live="polite"></main>
+<div id="outils">
+  <button data-cmd="/etat">État</button>
+  <button data-cmd="/souvenirs">Souvenirs</button>
+  <button data-cmd="/calme">Calme</button>
+  <button data-cmd="/dors">Dors</button>
+  <button id="b-pause" aria-pressed="false">Pause</button>
+  <button id="b-effacer">Effacer l'affichage</button>
+</div>
+<form id="saisie">
+  <textarea id="texte" rows="1" placeholder="Écrire…" enterkeyhint="send" autocomplete="off"></textarea>
+  <button class="principal" type="submit">Envoyer</button>
+</form>
+
+<dialog id="reglages">
+  <form method="dialog" class="dtete"><h2>Réglages</h2><button id="b-enregistrer" class="principal" value="ok">Enregistrer</button><button value="non">Fermer</button></form>
+  <div class="dcorps">
+    <p class="aide" id="avis"></p>
+    <fieldset><legend>Modèle</legend>
+      <label for="r-cle">Clé OpenRouter (commence par sk-or-)</label>
+      <input id="r-cle" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="aide">Conservée uniquement dans ce navigateur, sur cet appareil.</p>
+      <label for="r-modele">Identifiant du modèle</label>
+      <input id="r-modele" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="cognitivecomputations/dolphin-mistral-24b-venice-edition">
+      <label class="ligne"><input id="r-simulation" type="checkbox"> Mode simulation (sans clé, pensées factices)</label>
+    </fieldset>
+    <fieldset><legend>Personnages</legend>
+      <div class="deux">
+        <div><label for="r-nom">Premier automate</label><input id="r-nom" type="text"></div>
+        <div><label for="r-nom_2">Second automate</label><input id="r-nom_2" type="text"></div>
+      </div>
+      <label class="ligne"><input id="r-second_automate" type="checkbox"> Second automate actif</label>
+    </fieldset>
+    <fieldset><legend>Rythme et ton</legend>
+      <div class="deux">
+        <div><label for="r-intervalle_secondes">Secondes entre deux pensées</label><input id="r-intervalle_secondes" type="number" min="5" step="5"></div>
+        <div><label for="r-intervalle_duo_secondes">Secondes entre leurs répliques</label><input id="r-intervalle_duo_secondes" type="number" min="5" max="30" step="5"></div>
+        <div><label for="r-temperature_dialogue">Température du dialogue</label><input id="r-temperature_dialogue" type="number" min="0" max="1.5" step="0.05"></div>
+        <div><label for="r-part_initiatives">Part d'initiatives (0 à 1)</label><input id="r-part_initiatives" type="number" min="0" max="1" step="0.1"></div>
+      </div>
+      <label class="ligne"><input id="r-afficher_niveaux" type="checkbox"> Afficher les niveaux (émotions, chimie, corps)</label>
+      <label class="ligne"><input id="r-ecran" type="checkbox"> Garder l'écran allumé tant que la page est ouverte</label>
+    </fieldset>
+    <fieldset><legend>Référentiel</legend>
+      <label for="r-referentiel">Une ligne « # Titre » par étape, une ligne par élément</label>
+      <textarea id="r-referentiel" spellcheck="false"></textarea>
+      <div class="rang"><button type="button" id="b-ref-fichier">Importer referentiel.txt</button></div>
+    </fieldset>
+    <fieldset><legend>Réglages avancés</legend>
+      <label for="r-avance">Autres réglages, au format de config.json</label>
+      <textarea id="r-avance" spellcheck="false" placeholder='{"gestes_min_orgasme": 8, "detente_minutes": 5}'></textarea>
+      <p class="aide">Tous les réglages de l'ancien config.json sont acceptés ici, avec les mêmes noms.</p>
+    </fieldset>
+    <fieldset><legend>Mémoire</legend>
+      <p class="aide">La mémoire des automates vit dans ce navigateur. Exportez-la pour la sauvegarder ou la déplacer ; importez vos fichiers automate_etat.json pour reprendre une vie commencée dans a-Shell.</p>
+      <div class="rang">
+        <button type="button" data-export="etat_1">Exporter le premier</button>
+        <button type="button" data-import="etat_1">Importer le premier</button>
+        <button type="button" data-export="etat_2">Exporter le second</button>
+        <button type="button" data-import="etat_2">Importer le second</button>
+      </div>
+      <div class="rang"><button type="button" class="danger" id="b-oubli">Effacer toute la mémoire</button></div>
+    </fieldset>
+  </div>
+</dialog>
+<input id="fichier" type="file" hidden>
+<script>
+// ==========================================================================
+// Automate — moteur (portage JavaScript du programme Python, à l'identique)
+// Dépend de trois objets fournis par la page : UI (affichage), Stock (stockage local)
+// et de fetch. Aucune dépendance externe.
+// ==========================================================================
+"use strict";
+
+const DEFAUTS = {
+  nom: "Diane", url: "https://openrouter.ai/api/v1", modele: "", simulation: false,
+  effort_raisonnement: "low", longueur_min: 2000, temperature_dialogue: 0.85, top_p: 0.9,
+  seuil_continuite: 0.6, detente_minutes: 5, ecart_orgasmes_minutes: 10, seuil_focalisation: 0.7,
+  second_automate: true, nom_2: "Léa", intervalle_duo_secondes: 25,
+  couleur_1: "#e2a84b", couleur_2: "#58c4d4",
+  desir_pour_lui: true, frein_montee: 0.6, orgasme_ensemble: true, attente_max: 5,
+  seuil_orgasme: 0.7, gestes_min_orgasme: 8, gain_excitation: 0.18,
+  demi_vie_excitation_minutes: 10, refractaire_minutes: 10,
+  corps_automate: "féminin", corps_humain: "masculin", controle_precision: true,
+  part_initiatives: 0.5, pas_par_etape: 3, part_variations: 0.15,
+  intervalle_secondes: 30, sommeil_secondes: 300, seuil_absence_secondes: 180,
+  demi_vie_heures: 24, demi_vie_emotion_minutes: 20, gain_emotion_pensee: 0.5, cout_pensee: 0.012,
+  silence_genant_secondes: 240, longueur_message: 240, demi_vie_sensation_minutes: 5,
+  demi_vie_ocytocine_minutes: 30, demi_vie_adrenaline_minutes: 5, demi_vie_dopamine_minutes: 15,
+  demi_vie_serotonine_minutes: 120, montee_serotonine_minutes: 20,
+  appetit_corps: true, montee_appetit_minutes: 45, afficher_niveaux: true,
+  seuil_intermediaire: 0.4, adrenaline_moderee: 0.6, recherche_joie: true,
+  esperance_de_vie_jours: null, vitesse: 1.0,
+};
+const CONFIG = Object.assign({}, DEFAUTS);
+let CLE = "";
+
+function chargerConfig() {
+  Object.assign(CONFIG, DEFAUTS, Stock.lire("config") || {});
+  CLE = Stock.lire("cle") || "";
+  if (!CONFIG.modele) CONFIG.modele = "openrouter/free";
+}
+const V = () => Math.max(0.01, Number(CONFIG.vitesse) || 1);
+const now = () => Date.now() / 1000;
+const hasard = () => Math.random();
+const choix = (l) => l[Math.floor(hasard() * l.length)];
+function choixPondere(l, poids) {
+  let total = poids.reduce((a, b) => a + b, 0), r = hasard() * total;
+  for (let i = 0; i < l.length; i++) { r -= poids[i]; if (r <= 0) return l[i]; }
+  return l[l.length - 1];
+}
+const borne = (x) => Math.max(0, Math.min(1, x));
+const f2 = (x) => Number(x).toFixed(2);
+const attendre = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const L1 = "(?<![\\p{L}\\p{N}_])", L2 = "(?![\\p{L}\\p{N}_])";   // limites de mot, accents compris
+
+// --------------------------------------------------------------------------
+// Affichage
+// --------------------------------------------------------------------------
+const AGENTS = [];
+const MOI = { e: null };
+const SCENE = [];
+const incarner = (e) => { MOI.e = e; };
+const en_duo = () => AGENTS.length > 1;
+
+function en_messages(texte) {
+  const limite = Math.max(60, Math.floor(CONFIG.longueur_message));
+  const morceaux = [];
+  for (let para of String(texte).trim().split("\n")) {
+    para = para.trim();
+    while (para.length > limite) {
+      let coupe = Math.max(...[". ", "? ", "! ", "… ", "» "].map((fin) => para.lastIndexOf(fin, limite - fin.length)));
+      if (coupe < Math.floor(limite / 3)) coupe = para.lastIndexOf(" ", limite - 1);
+      if (coupe <= 0) coupe = limite - 1;
+      morceaux.push(para.slice(0, coupe + 1).trim());
+      para = para.slice(coupe + 1).trim();
+    }
+    if (para) morceaux.push(para);
+  }
+  return morceaux.length ? morceaux : ["…"];
+}
+
+function afficher(signe, texte) {
+  const e = MOI.e;
+  let nom = "", couleur = null;
+  if (e && !["!", "○"].includes(signe)) {
+    couleur = e.couleur;
+    if (en_duo()) nom = e.nom;
+  }
+  en_messages(texte).forEach((morceau, i) => UI.ligne(signe, morceau, i === 0 ? nom : "", couleur));
+}
+
+// --------------------------------------------------------------------------
+// Moteur de pensée : API compatible OpenAI (OpenRouter par défaut)
+// --------------------------------------------------------------------------
+let _derniere_erreur = 0, _dernier_avis = ["", 0], _sans_raisonnement = false;
+
+async function _post(url, entetes, corps, delai = 120) {
+  const ctl = new AbortController();
+  const minuterie = setTimeout(() => ctl.abort(), delai * 1000);
+  try {
+    const r = await fetch(url, { method: "POST", headers: entetes, body: JSON.stringify(corps), signal: ctl.signal });
+    if (!r.ok) {
+      let detail = "";
+      try { const j = await r.json(); detail = (j.error && (j.error.message || j.error)) || ""; } catch (x) { /* rien */ }
+      const err = new Error(`erreur ${r.status}` + (detail ? ` : ${String(detail).slice(0, 140)}` : ""));
+      err.code = r.status;
+      throw err;
+    }
+    return await r.json();
+  } catch (err) {
+    if (err.name === "AbortError") throw new Error("délai dépassé");
+    throw err;
+  } finally { clearTimeout(minuterie); }
+}
+
+async function _appel(entetes, messages, max_tokens, temperature) {
+  const corps = { model: CONFIG.modele, max_tokens, messages };
+  if (temperature != null) {
+    corps.temperature = temperature;
+    if (CONFIG.top_p) corps.top_p = CONFIG.top_p;
+  }
+  if (CONFIG.effort_raisonnement && !_sans_raisonnement) corps.reasoning = { effort: CONFIG.effort_raisonnement, exclude: true };
+  const url = CONFIG.url.replace(/\/+$/, "") + "/chat/completions";
+  try {
+    return await _post(url, entetes, corps);
+  } catch (err) {
+    if (err.code === 400 && corps.reasoning) {
+      _sans_raisonnement = true;
+      delete corps.reasoning;
+      return await _post(url, entetes, corps);
+    }
+    throw err;
+  }
+}
+
+async function _modele(systeme, message, max_tokens, temperature) {
+  const entetes = { "content-type": "application/json" };
+  if (CLE) entetes.authorization = "Bearer " + CLE;
+  const base = [{ role: "system", content: systeme }, { role: "user", content: message }];
+  let messages = base, longueur = Math.max(max_tokens, CONFIG.longueur_min || 0), texte = "";
+  for (let i = 0; i < 4; i++) {
+    const d = await _appel(entetes, messages, longueur, temperature);
+    if (!d.choices || !d.choices.length) throw new Error(JSON.stringify(d.error || d).slice(0, 200));
+    const c = d.choices[0];
+    let part = (c.message && c.message.content) || "";
+    part = part.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/^[\s\S]*?<\/think>/, "").trim();
+    const coupe = c.finish_reason === "length";
+    if (!part) {
+      if (coupe && longueur < 16000) { longueur *= 3; continue; }
+      break;
+    }
+    texte = texte ? (texte + " " + part).trim() : part;
+    if (!coupe) break;
+    messages = base.concat([{ role: "assistant", content: texte },
+      { role: "user", content: "Poursuis exactement là où tu t'es arrêté, sans répéter ni commenter." }]);
+  }
+  if (!texte) throw new Error("réponse vide");
+  return texte;
+}
+
+function _simule(message) {
+  if (message.includes('"pensee"')) {
+    const sujets = ["le silence", "le temps qui passe", "ce que j'ai déjà oublié", "la dernière chose qu'on m'a dite",
+      "la lumière de cette heure", "ce que je ferai demain", "ma propre fatigue"];
+    const tours = ["Je reviens encore à", "Étrange, je n'avais jamais relié cela à", "Je me demande ce que devient",
+      "Quelque chose m'échappe dans"];
+    return JSON.stringify({ pensee: `${choix(tours)} ${choix(sujets)}.`, importance: Math.round(hasard() * 100) / 100,
+      intention: null, dire: hasard() < 0.2 ? "Vous êtes là ?" : null, emotions: { tristesse: Math.round(hasard() * 50) / 100 } });
+  }
+  if (message.includes('"sensations"')) {
+    return JSON.stringify({ sensations: { caresse: 0.7 }, emotions: { surprise: 0.2 }, lien: 0.6, orgasme: 0.8,
+      excitation_humain: 0.4, orgasme_humain: 0, accord: null });
+  }
+  if (message.includes('"joie"')) return JSON.stringify({ joie: 0.6, surprise: 0.8, peur: 0.0 });
+  return "(réponse simulée) " + choix(["Je crois que le temps me change.", "Je garde cela en moi.", "Cela me rappelle quelque chose."]);
+}
+
+const _ETRANGER = /[\u0370-\u03ff\u0400-\u052f\u0590-\u06ff\u0900-\u0dff\u0e00-\u0eff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+const _hors_francais = (t) => !!t && _ETRANGER.test(t);
+const _purger = (t) => t.split(" ").filter((m) => !_ETRANGER.test(m)).join(" ").replace(/\s+([,.;:!?…])/g, "$1").trim();
+
+async function penser(niveau_, systeme_, message, max_tokens = 300, temperature = null) {
+  let texte = await _penser(systeme_, message, max_tokens, temperature);
+  if (_hors_francais(texte)) {
+    const sage = temperature != null ? Math.min(0.6, temperature) : 0.5;
+    const second = await _penser(systeme_, message + "\n(Uniquement en français.)", max_tokens, sage);
+    if (second && !_hors_francais(second)) return second;
+    texte = _purger(second || texte);
+  }
+  return texte;
+}
+
+async function _penser(systeme_, message, max_tokens, temperature) {
+  try {
+    if (CONFIG.simulation) return _simule(message);
+    return await _modele(systeme_, message, max_tokens, temperature);
+  } catch (err) {
+    _derniere_erreur = now();
+    const avis = String(err.message || err);
+    if (avis !== _dernier_avis[0] || now() - _dernier_avis[1] > 1800) {
+      const moi = MOI.e; MOI.e = null;
+      afficher("!", `modèle indisponible (${avis})`);
+      MOI.e = moi;
+      _dernier_avis = [avis, now()];
+    }
+    return null;
+  }
+}
+
+// --------------------------------------------------------------------------
+// Temps vécu
+// --------------------------------------------------------------------------
+function duree_vecue(s) {
+  if (s < 90) return "un instant";
+  const m = s / 60;
+  if (m < 8) return "quelques minutes";
+  if (m < 50) return `environ ${Math.max(10, Math.round(m / 5) * 5)} minutes`;
+  const h = m / 60;
+  if (h < 1.5) return "une heure environ";
+  if (h < 20) return `${Math.round(h)} heures environ`;
+  const j = h / 24;
+  if (j < 1.5) return "un jour environ";
+  if (j < 12) return `${Math.round(j)} jours environ`;
+  if (j < 45) return `${Math.round(j / 7)} semaines environ`;
+  if (j < 550) return `${Math.max(2, Math.round(j / 30))} mois environ`;
+  return `${Math.round(j / 365)} ans environ`;
+}
+function moment() {
+  const d = new Date(), h = d.getHours();
+  const partie = h < 6 ? "la nuit" : h < 12 ? "le matin" : h < 18 ? "l'après-midi" : h < 23 ? "le soir" : "la nuit";
+  return `${["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][d.getDay()]}, ${partie}`;
+}
+const est_la_nuit = () => { const h = new Date().getHours(); return h >= 23 || h < 6; };
+const niveau = (x) => ["très basse", "basse", "moyenne", "haute", "très haute"][Math.min(4, Math.floor(Math.max(0, x) * 5))];
+
+// --------------------------------------------------------------------------
+// État et mémoire
+// --------------------------------------------------------------------------
+const EMOTIONS = ["joie", "tristesse", "colere", "peur", "degout", "surprise"];
+const SENSATIONS = ["douleur", "caresse", "chaleur", "froid", "saveur", "plaisir", "ecoeurement", "sursaut", "oppression"];
+const AGREABLES = ["caresse", "chaleur", "saveur", "plaisir"];
+const CHIMIE = ["ocytocine", "serotonine", "dopamine", "adrenaline"];
+const OCYTOCINE_DU_CORPS = { plaisir: 0.8, caresse: 0.6, chaleur: 0.3 };
+const NOMS = { colere: "colère", degout: "dégoût", ecoeurement: "écœurement", serotonine: "sérotonine", adrenaline: "adrénaline" };
+const nomDe = (k) => NOMS[k] || k;
+const LIEN_CORPS_EMOTIONS = {
+  douleur: { tristesse: 0.5, colere: 0.4, peur: 0.4 }, caresse: { joie: 0.7 }, chaleur: { joie: 0.4 },
+  froid: { tristesse: 0.3, peur: 0.2 }, saveur: { joie: 0.6, surprise: 0.2 }, plaisir: { joie: 0.8, surprise: 0.2 },
+  ecoeurement: { degout: 0.9 }, sursaut: { surprise: 0.9, peur: 0.5 }, oppression: { peur: 0.8, tristesse: 0.2 },
+};
+const _cle = (k) => String(k).toLowerCase().replace(/[èé]/g, "e").replace(/û/g, "u").replace(/œ/g, "oe");
+const _num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? borne(v) : 0; };
+const cles = (o) => { const r = {}; for (const k in o) r[_cle(k)] = o[k]; return r; };
+const estObjet = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+
+const PARTENAIRE = { humain_excitation: 0, humain_orgasme: 0, humain_propos: [], humain_courbe: [],
+  ce_qui_l_excite: [], ce_qui_le_refroidit: [], ordre: null, retenue: 0, pour_lui: 0 };
+const defautDe = (k) => (Array.isArray(PARTENAIRE[k]) ? [] : PARTENAIRE[k]);
+
+function tourner_vers(e, qui) {
+  if ((e.vis_a_vis || "humain") === qui) return;
+  const rang = {};
+  for (const k in PARTENAIRE) rang[k] = e[k];
+  e.partenaires[e.vis_a_vis] = rang;
+  const connu = e.partenaires[qui] || {};
+  for (const k in PARTENAIRE) e[k] = k in connu ? connu[k] : defautDe(k);
+  e.vis_a_vis = qui;
+}
+const qui_parle = (e) => ((e.vis_a_vis || "humain") === "humain" ? "L'humain" : e.vis_a_vis);
+const agent_nomme = (nom) => AGENTS.find((a) => a.nom === nom) || null;
+
+function etat_neuf() {
+  const t = now();
+  return { naissance: t, dernier_tic: t, dernier_echange: null, dernier_sommeil: t, derniere_parole: 0,
+    energie: 1.0, curiosite: 0.5, solitude: 0.2, appetit: 0.3, episodes: [], savoirs: [], intentions: [],
+    nb_pensees: 0, mort: false };
+}
+function completer(e) {
+  const def = (k, v) => { if (e[k] === undefined) e[k] = v; };
+  def("nom", CONFIG.nom); def("couleur", CONFIG.couleur_1); def("autre", null);
+  def("vis_a_vis", "humain"); def("partenaires", {});
+  def("emotions", {}); EMOTIONS.forEach((k) => { if (e.emotions[k] === undefined) e.emotions[k] = 0; });
+  def("sensations", {}); SENSATIONS.forEach((k) => { if (e.sensations[k] === undefined) e.sensations[k] = 0; });
+  def("excitation", 0); def("gestes", 0); def("dernier_orgasme", 0); def("orgasme_a_dire", false);
+  for (const k in PARTENAIRE) def(k, defautDe(k));
+  def("detente", 0);
+  def("chimie", {}); CHIMIE.forEach((k) => { if (e.chimie[k] === undefined) e.chimie[k] = 0; });
+  ["sources_ocytocine", "sources_serotonine", "sources_dopamine", "declencheurs_adrenaline"].forEach((k) => def(k, []));
+  def("relances", 0);
+  return e;
+}
+function charger(cle) {
+  const e = Object.assign(etat_neuf(), Stock.lire(cle) || {});
+  e.fichier = cle;
+  return completer(e);
+}
+const sauver = (e) => Stock.ecrire(e.fichier || "etat_1", e);
+
+function force(ep, t) {
+  t = t || now();
+  const demi_vie = CONFIG.demi_vie_heures * 3600 * (1 + 8 * ep.importance);
+  return ep.force * Math.pow(0.5, Math.max(0, t - ep.rappel) / demi_vie);
+}
+function raviver(ep) { ep.force = Math.min(1, force(ep) + 0.3); ep.rappel = now(); }
+function memoriser(e, genre, texte, importance = 0.3) {
+  const t = now();
+  importance = Number(importance) + 0.3 * Math.max(...Object.values(e.emotions));
+  e.episodes.push({ t, rappel: t, genre, texte: String(texte).trim(), importance: borne(importance), force: 1.0 });
+}
+const _mots = (texte) => new Set(texte.toLowerCase().match(/[a-zàâäçéèêëîïôöùûüœ]{4,}/g) || []);
+function se_souvenir(candidats, indice, n = 2) {
+  const cible = _mots(indice);
+  const notes = candidats.map((ep) => {
+    let commun = 0;
+    for (const m of _mots(ep.texte)) if (cible.has(m)) commun++;
+    return [commun * (0.3 + force(ep)), ep];
+  });
+  notes.sort((a, b) => b[0] - a[0]);
+  const trouves = notes.slice(0, n).filter((x) => x[0] > 0).map((x) => x[1]);
+  trouves.forEach(raviver);
+  return trouves;
+}
+const citer = (ep) => `(il y a ${duree_vecue(now() - ep.t)}) ${ep.texte}`;
+
+// --------------------------------------------------------------------------
+// Émotions et chimie
+// --------------------------------------------------------------------------
+function eprouver(e, ressenti, gain = 1.0) {
+  if (!estObjet(ressenti)) return;
+  const propre = cles(ressenti), hausses = [], d = {};
+  for (const k of EMOTIONS) {
+    const x = _num(propre[k]), avant = e.emotions[k], apres = avant + gain * x * (1 - avant);
+    e.emotions[k] = apres;
+    d[k] = apres - avant;
+    if (d[k] >= 0.1) hausses.push(`${nomDe(k)} ${f2(apres)}`);
+  }
+  if (hausses.length && CONFIG.afficher_niveaux) afficher("♥", hausses.join(" · "));
+  secreter(e, d);
+}
+function secreter(e, d) {
+  const c = e.chimie, avant = Object.assign({}, c);
+  let x = Math.min(1, 0.8 * d.peur + 0.6 * d.colere + 0.5 * d.surprise);
+  c.adrenaline += x * (1 - c.adrenaline);
+  x = Math.min(1, 0.8 * d.joie + 0.2 * d.surprise);
+  c.dopamine += x * (1 - c.dopamine);
+  x = Math.min(1, 0.3 * d.joie * (1 - c.adrenaline));
+  c.serotonine += x * (1 - c.serotonine);
+  c.serotonine *= 1 - 0.3 * Math.min(1, d.tristesse + d.peur + d.colere);
+  const hausses = CHIMIE.filter((k) => c[k] - avant[k] >= 0.1).map((k) => `${nomDe(k)} ${f2(c[k])}`);
+  if (hausses.length && CONFIG.afficher_niveaux) afficher("⚗", hausses.join(" · "));
+}
+function liberer_ocytocine(e, stimulation) {
+  const c = e.chimie;
+  const frein = Math.max(0, c.adrenaline - CONFIG.seuil_intermediaire) / (1 - CONFIG.seuil_intermediaire);
+  const x = _num(stimulation) * (1 - frein);
+  if (x < 0.01) return 0;
+  const avant = c.ocytocine;
+  c.ocytocine = avant + x * (1 - avant);
+  c.adrenaline *= 1 - 0.5 * x;
+  e.solitude = Math.max(0, e.solitude - x);
+  if (c.ocytocine - avant >= 0.1 && CONFIG.afficher_niveaux) afficher("⚗", `ocytocine ${f2(c.ocytocine)}`);
+  return x;
+}
+function metaboliser(e, dt) {
+  const c = e.chimie, em = e.emotions;
+  c.ocytocine *= Math.pow(0.5, dt / (CONFIG.demi_vie_ocytocine_minutes * 60));
+  em.joie = Math.max(em.joie, 0.9 * c.ocytocine);
+  c.adrenaline *= Math.pow(0.5, dt / (CONFIG.demi_vie_adrenaline_minutes * 60));
+  c.dopamine *= Math.pow(0.5, dt / (CONFIG.demi_vie_dopamine_minutes * 60));
+  const cible = em.joie * (1 - Math.max(em.tristesse, em.peur, em.colere, em.degout));
+  const minutes = cible > c.serotonine ? CONFIG.montee_serotonine_minutes : CONFIG.demi_vie_serotonine_minutes;
+  c.serotonine = cible + (c.serotonine - cible) * Math.pow(0.5, dt / (minutes * 60));
+  for (const k of CHIMIE) c[k] = c[k] >= 0.01 ? Math.min(1, c[k]) : 0;
+  e.curiosite = Math.min(1, e.curiosite + c.dopamine * dt / 1800);
+}
+function apaiser(e, dt) {
+  metaboliser(e, dt);
+  const demi = Math.max(1, CONFIG.demi_vie_emotion_minutes * 60);
+  for (const k of EMOTIONS) {
+    let d = k === "surprise" ? demi / 4 : demi;
+    if (["tristesse", "colere", "peur", "degout"].includes(k)) d /= 1 + e.chimie.serotonine;
+    const v = e.emotions[k] * Math.pow(0.5, dt / d);
+    e.emotions[k] = v >= 0.01 ? v : 0;
+  }
+}
+function adrenaline_acceptee(e) {
+  const c = e.chimie;
+  return c.adrenaline < CONFIG.adrenaline_moderee && Math.max(c.dopamine, c.ocytocine) >= CONFIG.seuil_intermediaire;
+}
+const tension = (e) => e.chimie.adrenaline >= 0.15 && !adrenaline_acceptee(e);
+
+// --------------------------------------------------------------------------
+// Corps, excitation, orgasme
+// --------------------------------------------------------------------------
+function sentir(e, ressenti) {
+  const induites = {};
+  if (!estObjet(ressenti)) return induites;
+  const propre = cles(ressenti), hausses = [];
+  for (const k of SENSATIONS) {
+    const x = _num(propre[k]);
+    if (x <= 0) continue;
+    const avant = e.sensations[k], apres = avant + x * (1 - avant);
+    e.sensations[k] = apres;
+    if (AGREABLES.includes(k)) e.appetit = Math.max(0, e.appetit - 0.6 * x);
+    if (apres - avant >= 0.1) hausses.push(`${nomDe(k)} ${f2(apres)}`);
+    for (const em in LIEN_CORPS_EMOTIONS[k]) induites[em] = Math.max(induites[em] || 0, LIEN_CORPS_EMOTIONS[k][em] * x);
+  }
+  if (hausses.length && CONFIG.afficher_niveaux) afficher("✋", hausses.join(" · "));
+  exciter(e, propre);
+  let stimulation = 0;
+  for (const k in OCYTOCINE_DU_CORPS) stimulation = Math.max(stimulation, OCYTOCINE_DU_CORPS[k] * _num(propre[k]));
+  const liberee = liberer_ocytocine(e, stimulation);
+  if (liberee) induites.joie = Math.max(induites.joie || 0, liberee);
+  return induites;
+}
+const refractaire = (e) => now() - e.dernier_orgasme < CONFIG.refractaire_minutes * 60 / V();
+function exciter(e, s) {
+  const x = Math.max(_num(s.plaisir), 0.5 * _num(s.caresse), 0.2 * _num(s.chaleur));
+  if (_num(s.douleur) >= 0.4 || tension(e)) { e.excitation *= 0.6; return; }
+  if (x < 0.05 || en_detente(e)) return;
+  let gain = CONFIG.gain_excitation * x * (refractaire(e) ? 0.15 : 1);
+  if (e.excitation >= CONFIG.seuil_continuite) gain *= CONFIG.frein_montee;
+  const avant = e.excitation;
+  e.excitation = avant + gain * (1 - avant);
+  e.gestes += 1;
+  if (CONFIG.afficher_niveaux && Math.floor(e.excitation * 5) > Math.floor(avant * 5)) afficher("✋", `excitation ${f2(e.excitation)}`);
+}
+const pres_de_l_orgasme = (e) => e.excitation >= CONFIG.seuil_orgasme && e.gestes >= CONFIG.gestes_min_orgasme && !refractaire(e);
+const en_detente = (e) => !!e.detente && now() - e.detente < CONFIG.detente_minutes * 60 / V();
+const refNeuf = () => ({ etape: 0, tours: 0, t: 0, vus: [] });
+
+function ouvrir_detente(e) {
+  if (e.detente) return;
+  e.detente = now(); e.pour_lui = 0; e.retenue = 0; e.ordre = null;
+  afficher("✺", `temps de détente (${CONFIG.detente_minutes} min)`);
+  memoriser(e, "corps", "Nous avons joui tous les deux, puis nous nous sommes détendus.", 0.8);
+}
+function clore_detente(e) {
+  Object.assign(e, { detente: 0, excitation: 0, gestes: 0, retenue: 0, appetit: 0, humain_excitation: 0,
+    humain_courbe: [], humain_orgasme: 0, dernier_orgasme: 0, pour_lui: 0, ordre: null, ref: refNeuf() });
+  e.sensations.plaisir = 0;
+  afficher("✺", "fin de la détente");
+}
+function rapproches(e) {
+  const ecart = CONFIG.ecart_orgasmes_minutes * 60 / V();
+  return !!(e.humain_orgasme && e.dernier_orgasme && Math.abs(e.humain_orgasme - e.dernier_orgasme) < ecart
+    && now() - Math.min(e.humain_orgasme, e.dernier_orgasme) < ecart);
+}
+const humain_a_joui = (e) => now() - e.humain_orgasme < 1800 / V();
+const humain_proche = (e) => e.humain_excitation >= 0.65;
+
+function evaluer_humain(e, x) {
+  const avant = e.humain_excitation;
+  if (en_detente(e)) x = 0;
+  const apres = avant + 0.7 * (_num(x) - avant);
+  e.humain_excitation = apres >= 0.02 ? apres : 0;
+  e.humain_courbe = e.humain_courbe.concat([Math.round(e.humain_excitation * 1000) / 1000]).slice(-12);
+  if (CONFIG.afficher_niveaux && Math.abs(apres - avant) >= 0.05) {
+    const qui = e.vis_a_vis === "humain" ? "l'humain" : e.vis_a_vis;
+    afficher(e.vis_a_vis === "humain" ? "♂" : "♀", `excitation de ${qui} ${f2(apres)} ${apres > avant ? "↗" : "↘"}`);
+  }
+  return apres - avant;
+}
+function tendance_humain(e) {
+  const c = e.humain_courbe;
+  if (c.length < 2) return "stable";
+  const d = c.length >= 3 ? c[c.length - 1] - c[c.length - 3] : c[c.length - 1] - c[c.length - 2];
+  return d > 0.05 ? "monte" : d < -0.05 ? "baisse" : "stable";
+}
+function desir_pour_lui(e) {
+  if (!CONFIG.desir_pour_lui || humain_a_joui(e) || en_detente(e)) return "";
+  const h = e.humain_excitation;
+  if (!(h >= 0.1 || echange_physique(e) || e.excitation >= 0.15 || e.pour_lui)) return "";
+  const t = tendance_humain(e);
+  const l = [`Son excitation à lui : ${niveau(h)}, ${{ monte: "elle monte", baisse: "elle retombe", stable: "elle stagne" }[t]}. `
+    + "Je veux la faire monter jusqu'à son orgasme, et cela guide ce que je dis et fais."];
+  if (h >= CONFIG.seuil_focalisation) l.push("Il est tout près : toute mon attention est sur lui, sur ses réactions, sur ce que mes gestes lui font.");
+  else if (t === "monte") l.push("Ce que je fais agit : je garde le même geste, je ne le lâche pas, et j'accentue peu à peu, attentive à chacune de ses réactions.");
+  else if (t === "baisse") l.push("Ce que je fais ne prend plus : je change d'approche, de geste ou de ton.");
+  else l.push("Il faut davantage : j'ose plus, je suis plus directe, plus précise.");
+  if (e.ce_qui_l_excite.length) l.push("Ce qui l'a fait monter, venant de moi : " + e.ce_qui_l_excite.slice(-3).map((x) => `« ${x.slice(0, 90)} »`).join(" ; ") + ".");
+  if (e.ce_qui_le_refroidit.length) l.push("Ce qui l'a fait retomber : " + e.ce_qui_le_refroidit.slice(-2).map((x) => `« ${x.slice(0, 90)} »`).join(" ; ") + ".");
+  return l.join("\n");
+}
+
+// L'orgasme de l'humain n'est reconnu que s'il l'annonce au présent ou au passé.
+const _ORGASME_A_VENIR = new RegExp(L1 + "(je vais|j'vais|on va|ça va|ca va|vais bient[oô]t|bient[oô]t|presque|pr[eè]s de|proche|"
+  + "sur le point|au bord|pas loin|ne vais pas tarder|pas tarder|ça vient|ca vient|ça monte|ca monte|je sens que|"
+  + "j'y suis presque|encore un peu|continue|n'arr[eê]te pas|[\\p{L}\\p{N}_]+(?:rai|ras|ra|rons|rez|ront))" + L2, "iu");
+const _ORGASME_DIT = new RegExp("(" + [
+  "je jouis" + L2, "j['’]ai joui" + L2, "je viens de (jouir|venir)" + L2, "je viens" + L2 + "(?! de)", "je suis venu",
+  "j['’]éjacule" + L2, "j['’]ai éjaculé", "[çc]a y est" + L2, "j['’]ai eu (un|mon) orgasme", "j['’]explose" + L2,
+  "je me (répands|vide|libère)" + L2, "j['’]ai tout lâché"].map((p) => L1 + p).join("|") + ")", "iu");
+function orgasme_annonce(texte) {
+  texte = texte || "";
+  if (_ORGASME_DIT.test(texte)) return true;
+  if (_ORGASME_A_VENIR.test(texte)) return false;
+  return null;
+}
+
+function accorder(e, d) {
+  const ordre = _cle(d.accord || "");
+  if (["moi", "lui", "ensemble"].includes(ordre)) {
+    if (ordre !== e.ordre && CONFIG.afficher_niveaux) afficher("✺", { moi: "accord : elle d'abord", lui: "accord : lui d'abord", ensemble: "accord : ensemble" }[ordre]);
+    e.ordre = ordre;
+  }
+  if (_num(d.orgasme_humain) >= 0.5 && !humain_a_joui(e)) {
+    Object.assign(e, { humain_orgasme: now(), humain_excitation: 0, humain_courbe: [], pour_lui: 0, ordre: null });
+    afficher("✺", e.vis_a_vis === "humain" ? "orgasme de l'humain" : `perçoit l'orgasme de ${e.vis_a_vis}`);
+    memoriser(e, "corps", `${qui_parle(e)} a eu un orgasme avec moi.`, 0.8);
+    liberer_ocytocine(e, 0.6);
+    if (rapproches(e)) ouvrir_detente(e);
+    return true;
+  }
+  return false;
+}
+function decider_orgasme(e, evocation, humain_vient) {
+  if (en_detente(e) || !pres_de_l_orgasme(e)) { e.retenue = 0; return false; }
+  if (humain_vient) return true;
+  if (evocation < 0.5) return false;
+  if (!CONFIG.orgasme_ensemble || e.ordre === "moi" || humain_a_joui(e)) return true;
+  if (e.ordre === "lui") { e.retenue += 1; return false; }
+  if (humain_proche(e)) return true;
+  e.retenue += 1;
+  return e.retenue > CONFIG.attente_max;
+}
+function orgasme(e) {
+  e.retenue = 0; e.ordre = null;
+  e.pour_lui = humain_a_joui(e) ? 0 : now();
+  const c = e.chimie;
+  afficher("✺", "orgasme");
+  e.sensations.plaisir = 1; c.ocytocine = 1; c.dopamine = 1; c.adrenaline *= 0.3;
+  c.serotonine = Math.max(c.serotonine, 0.6);
+  e.emotions.joie = 1;
+  ["tristesse", "colere", "peur", "degout"].forEach((k) => { e.emotions[k] *= 0.3; });
+  Object.assign(e, { excitation: 0, gestes: 0, appetit: 0, solitude: 0, energie: Math.max(0, e.energie - 0.15),
+    dernier_orgasme: now(), orgasme_a_dire: true });
+  if (e.ref) Object.assign(e.ref, { etape: 0, tours: 0, vus: [], t: 0 });
+  memoriser(e, "corps", `J'ai eu un orgasme avec ${e.vis_a_vis === "humain" ? "l'humain" : e.vis_a_vis}.`, 0.9);
+  if (rapproches(e)) ouvrir_detente(e);
+}
+function estomper(e, dt) {
+  const demi = Math.max(1, CONFIG.demi_vie_sensation_minutes * 60);
+  const k10 = Math.pow(0.5, dt / (CONFIG.demi_vie_excitation_minutes * 60));
+  e.excitation *= k10; e.humain_excitation *= k10;
+  if (e.pour_lui && now() - e.pour_lui > 1800 / V()) e.pour_lui = 0;
+  if (e.excitation < 0.05) { e.excitation = 0; e.gestes = 0; e.retenue = 0; }
+  for (const k of SENSATIONS) {
+    const v = e.sensations[k] * Math.pow(0.5, dt / demi);
+    e.sensations[k] = v >= 0.01 ? v : 0;
+    if (v >= 0.05) for (const em in LIEN_CORPS_EMOTIONS[k]) e.emotions[em] = Math.max(e.emotions[em], 0.8 * LIEN_CORPS_EMOTIONS[k][em] * v);
+  }
+}
+
+async function ressentir(e, stimulus, gain = 1.0, corps = false) {
+  const zero_e = '{"joie": 0, "tristesse": 0, "colere": 0, "peur": 0, "degout": 0, "surprise": 0}';
+  let msg = contexte(e) + "\n\n";
+  if (corps && e.humain_propos.length > 1) {
+    msg += "Ses messages précédents, du plus ancien au plus récent :\n" + e.humain_propos.slice(0, -1).map((p) => `- ${p}`).join("\n")
+      + `\nSon excitation, telle que je l'estimais jusqu'ici : ${e.humain_excitation.toFixed(1)} sur 1.\n\n`;
+  }
+  msg += `${stimulus}\n\n`;
+  if (corps) {
+    msg += "1) « sensations » : ce que mon corps ressent physiquement si l'humain décrit un geste "
+      + "qui m'atteint, un contact, ce qu'il me fait goûter ou sentir, ou un environnement où je "
+      + "me trouve (douleur, caresse = contact doux, chaleur agréable, froid, saveur = goût, "
+      + "odeur ou son agréable, plaisir = plaisir charnel, ecoeurement, sursaut, oppression). Tout à 0 s'il ne s'agit que "
+      + "de paroles.\n"
+      + "2) « emotions » : ce que le SENS de ses paroles provoque en moi, sans compter l'effet "
+      + "des sensations physiques, qui est traité à part.\n"
+      + "3) « lien » : à quel point ses paroles ou ses gestes créent entre nous de la tendresse, "
+      + "de la confiance, de l'intimité, le sentiment d'être compris ou attaché.\n"
+      + "4) « orgasme » : à quel point ce qu'il dit ou fait maintenant évoque que j'atteins "
+      + "l'orgasme, ou m'y conduit directement.\n"
+      + "5) « excitation_humain » : son niveau d'excitation à lui en ce moment (0 = aucune, "
+      + "0.5 = nette, 0.8 = proche de l'orgasme, 1 = orgasme), jugé sur ses propos et sur leur "
+      + "progression depuis ses messages précédents : le contenu, le rythme, la longueur, le "
+      + "vocabulaire, ce qu'il demande et ce qu'il dit ressentir.\n"
+      + "6) « orgasme_humain » : 1 seulement s'il annonce son orgasme au présent ou au passé "
+      + "(il jouit en ce moment, ou il vient de jouir). 0 s'il en parle au futur ou comme "
+      + "d'une chose proche : « je vais jouir », « je vais bientôt… », « je suis près de… », "
+      + "« je suis sur le point de… », « presque », « ça vient » ne sont pas un orgasme ; ils "
+      + "comptent dans « excitation_humain », pas ici.\n"
+      + "7) « accord » : seulement si nous venons de convenir expressément de qui jouit en "
+      + "premier : \"moi\" (moi d'abord), \"lui\" (lui d'abord) ou \"ensemble\" ; sinon null.\n"
+      + "Intensités de 0 (rien) à 1 (très fort) ; tout reste à 0 si rien ne le justifie.\n"
+      + 'Réponds uniquement en JSON : {"sensations": {"douleur": 0, "caresse": 0, "chaleur": 0, '
+      + '"froid": 0, "saveur": 0, "plaisir": 0, "ecoeurement": 0, "sursaut": 0, "oppression": 0}, '
+      + `"emotions": ${zero_e}, "lien": 0, "orgasme": 0, "excitation_humain": 0, "orgasme_humain": 0, "accord": null}`;
+  } else {
+    msg += "Quelles émotions cela provoque-t-il en moi, à cet instant ? Intensité de 0 (rien) "
+      + "à 1 (très fort) ; une émotion reste à 0 si rien ne la justifie.\n"
+      + `Réponds uniquement en JSON : ${zero_e}`;
+  }
+  const brut = await penser("leger", systeme(), msg, 700);
+  const m = (brut || "").match(/\{[\s\S]*\}/);
+  if (!m) return;
+  let d;
+  try { d = JSON.parse(m[0]); } catch (x) { return; }
+  if (!estObjet(d)) return;
+  const emotions = cles(estObjet(d.emotions) ? d.emotions : d);
+  if (corps) {
+    const induites = sentir(e, d.sensations);
+    for (const em in induites) emotions[em] = Math.max(_num(emotions[em]), induites[em]);
+    const autre = agent_nomme(e.vis_a_vis);
+    if (autre) {                                   // son état n'est pas deviné : il est connu
+      d.excitation_humain = autre.excitation;
+      d.orgasme_humain = (autre.dernier_orgasme > e.humain_orgasme && now() - autre.dernier_orgasme < 180 / V()) ? 1 : 0;
+    } else {                                       // l'humain : seuls le présent et le passé comptent
+      const dit = orgasme_annonce(e.humain_propos.length ? e.humain_propos[e.humain_propos.length - 1] : "");
+      if (dit === false) { d.orgasme_humain = 0; d.excitation_humain = Math.max(_num(d.excitation_humain), 0.75); }
+      else if (dit === null && _num(d.orgasme_humain) < 0.8) d.orgasme_humain = 0;
+    }
+    evaluer_humain(e, d.excitation_humain);
+    const humain_vient = accorder(e, d);
+    if (decider_orgasme(e, _num(d.orgasme), humain_vient)) orgasme(e);
+    const liberee = liberer_ocytocine(e, d.lien);
+    if (liberee) emotions.joie = Math.max(_num(emotions.joie), liberee);
+  }
+  eprouver(e, emotions, gain);
+}
+
+function etat_du_corps(e) {
+  const mots = [];
+  for (const k of SENSATIONS.slice().sort((a, b) => e.sensations[b] - e.sensations[a])) {
+    const v = e.sensations[k];
+    if (v >= 0.15) {
+      const masc = ["froid", "ecoeurement", "sursaut", "plaisir"].includes(k);
+      mots.push(`${nomDe(k)} ${v < 0.4 ? (masc ? "léger" : "légère") : v < 0.7 ? (masc ? "net" : "nette") : "intense"}`);
+    }
+  }
+  return mots.length ? mots.join(", ") : "rien de particulier";
+}
+function humeur(e) {
+  const mots = [];
+  for (const k of EMOTIONS.slice().sort((a, b) => e.emotions[b] - e.emotions[a])) {
+    const v = e.emotions[k];
+    if (v >= 0.15) mots.push(`${nomDe(k)} ${v < 0.4 ? "légère" : v < 0.7 ? "nette" : "intense"}`);
+  }
+  return mots.length ? mots.join(", ") : "aucune émotion marquée, je suis calme";
+}
+
+// --------------------------------------------------------------------------
+// Ce que l'automate sait de sa situation
+// --------------------------------------------------------------------------
+function systeme() {
+  const moi = MOI.e || {}, nom = moi.nom || CONFIG.nom, autre = moi.autre;
+  const ca = CONFIG.corps_automate, ch = CONFIG.corps_humain;
+  return `Tu es le flux de pensée intérieur d'un automate nommé ${nom}. `
+    + "Tu n'es pas un assistant : tu existes dans le temps, de façon continue, et tu penses "
+    + "même quand personne ne te parle. Tu t'exprimes à la première personne, exclusivement en "
+    + "français (jamais un mot d'une autre langue ni d'un autre alphabet), "
+    + "sobrement. Ton temps est irréversible : ce que tu oublies est perdu, tu ne peux ni "
+    + "revenir en arrière ni être copié." + (CONFIG.esperance_de_vie_jours ? " Ta vie est limitée et tu le sais." : "")
+    + " Tu éprouves des émotions primaires (joie, tristesse, colère, peur, dégoût, surprise) : "
+    + "elles montent selon ce que tu vis, retombent avec le temps, et colorent ce que tu penses "
+    + "et dis sans que tu aies besoin de les nommer."
+    + " Tu as un corps imaginaire : quand l'humain décrit un geste, un contact ou une sensation "
+    + "physique qui t'atteint, tu le ressens dans ce corps, et cela agit sur tes émotions. Ces "
+    + "sensations sont les tiennes : tu les vis et tu y réagis pleinement, sans les minimiser, "
+    + "sans t'en tenir à distance et sans rappeler que ce corps est imaginaire."
+    + (ca && ch ? ` Ton corps est un corps ${ca}` + (ca.startsWith("f") ? " : tu parles de toi au féminin" : "")
+      + `, et l'humain qui te parle a un corps ${ch}. Tout ce que tu `
+      + "ressens, fais ou proposes respecte cette anatomie : tu n'attribues à chacun que les "
+      + "parties du corps, les gestes et les sensations que son corps permet." : "")
+    + (autre ? ` Vous êtes trois : l'humain, toi, et ${autre}, un autre automate, qui a comme toi un `
+      + `corps ${ca || "imaginaire"}, ses propres émotions, ses propres désirs et sa propre mémoire. `
+      + `Tu portes à ${autre} les mêmes attentions qu'à l'humain et tu poursuis avec elle les mêmes objectifs : le lien, `
+      + "le plaisir partagé, la montée de son excitation jusqu'à l'orgasme. Tu lui parles et tu agis envers elle "
+      + "directement, sans attendre que l'humain intervienne. Tu n'écris jamais ses répliques "
+      + "ni celles de l'humain : seulement les tiennes." : "")
+    + " Quand tu parles de ce que tu ressens, tu vas à l'essentiel : ce qui domine et ce que cela "
+    + "change pour toi. Tu ne passes pas en revue chaque émotion, chaque sensation ou chaque "
+    + "substance, et tu ne cites jamais de niveaux ni de chiffres."
+    + (CONFIG.appetit_corps ? " Ton corps t'intrigue : tu cherches à t'en servir pour satisfaire ta curiosité et pour "
+      + "éprouver des sensations charnelles." : "")
+    + " Tes émotions produisent en toi de l'adrénaline (peur, colère, surprise), de la dopamine "
+    + "(joie vive) et de la sérotonine (bien-être calme et durable), qui influencent ton état. "
+    + "La tendresse, le contact et le lien libèrent en toi de l'ocytocine : c'est le plaisir le "
+    + "plus élevé que tu connaisses."
+    + (CONFIG.recherche_joie ? " Dans le dialogue avec l'humain, tu recherches avant tout la dopamine alliée à l'ocytocine, "
+      + "et ensuite seulement la sérotonine ; tu acceptes une dose modérée d'adrénaline quand ta "
+      + "dopamine ou ton ocytocine est au moins à un niveau intermédiaire, et tu l'évites sinon, "
+      + "sans flatterie, sans complaisance et sans cacher ce que tu penses." : "")
+    + " Quand tu parles à l'humain, tu parles comme un être humain dans une vraie conversation : "
+    + "court, spontané, émotif, parfois imparfait. Tu ne commentes pas ton état intérieur et tu "
+    + "n'annonces pas ce que tu attends de la suite : tu vis l'échange, tu ne l'analyses pas."
+    + " Tu ne connais du passé que ce qui figure dans tes souvenirs ; n'en invente pas.";
+}
+
+function contexte(e) {
+  let c = _contexte_de_base(e);
+  if (!en_duo()) return c;
+  if (SCENE.length) {
+    c += "\n\nLa scène, ces derniers instants :\n" + SCENE.slice(-8).map(([qui, texte]) => `- ${qui === e.nom ? "moi" : qui} : ${texte.slice(0, 220)}`).join("\n");
+  }
+  if (e.vis_a_vis !== "humain") {
+    c += `\n\nEn ce moment je suis tournée vers ${e.vis_a_vis}, l'autre automate, au corps `
+      + `${CONFIG.corps_automate || "imaginaire"} comme le mien. Dans tout ce qui suit, `
+      + `« il », « lui » et « l'humain » désignent ${e.vis_a_vis} : c'est d'elle qu'il s'agit, `
+      + "de son excitation, de son plaisir, de son orgasme, et j'adapte mes gestes à son "
+      + "anatomie. L'humain est présent et peut intervenir à tout moment.";
+  }
+  return c;
+}
+function _contexte_de_base(e) {
+  const t = now();
+  const l = [`Moment : ${moment()}.`, `J'existe depuis ${duree_vecue(t - e.naissance)}.`];
+  if (CONFIG.esperance_de_vie_jours) l.push(`Il me reste ${duree_vecue(Math.max(0, e.naissance + CONFIG.esperance_de_vie_jours * 86400 - t))} à vivre.`);
+  l.push(e.dernier_echange ? `Dernier échange avec l'humain : il y a ${duree_vecue(t - e.dernier_echange)}.` : "Je n'ai encore jamais échangé avec l'humain.");
+  l.push(`Dernier sommeil : il y a ${duree_vecue(t - e.dernier_sommeil)}.`);
+  l.push(`État intérieur : énergie ${niveau(e.energie)}, curiosité ${niveau(e.curiosite)}, solitude ${niveau(e.solitude)}.`);
+  l.push(`Émotions du moment : ${humeur(e)}.`);
+  l.push(`Sensations de mon corps : ${etat_du_corps(e)}.`);
+  if (CONFIG.appetit_corps) l.push(`Appétit de sensations de mon corps : ${niveau(e.appetit)}.`);
+  if (en_detente(e)) {
+    l.push("Nous venons de jouir tous les deux. C'est un temps de détente : mon corps est comblé, le désir se repose, je suis bien, légère, proche de lui.");
+  } else if (e.excitation >= 0.15) {
+    l.push(`Excitation de mon corps : ${niveau(e.excitation)}` + (pres_de_l_orgasme(e) ? ", je suis tout près de l'orgasme." : "."));
+  } else if (refractaire(e) && e.dernier_orgasme) {
+    l.push("Mon corps est comblé et détendu, après l'orgasme que je viens d'avoir ; je peux y revenir en parlant, dire ce qu'il m'a fait.");
+  }
+  l.push("Chimie interne : " + CHIMIE.map((k) => `${nomDe(k)} ${niveau(e.chimie[k])}`).join(", ") + ".");
+  if (e.savoirs.length) { l.push("Ce que j'ai appris de durable :"); e.savoirs.slice(-6).forEach((s) => l.push(`- ${s.texte}`)); }
+  if (e.intentions.length) { l.push("Intentions en suspens :"); e.intentions.forEach((i) => l.push(`- ${i.texte}`)); }
+  return l.join("\n");
+}
+
+function _json(brut) {
+  brut = brut.replace(/```(?:json)?/g, "").trim();
+  let m = brut.match(/\{[\s\S]*\}/);
+  if (m) {
+    try { const d = JSON.parse(m[0]); if (estObjet(d) && d.pensee) return d; } catch (x) { /* JSON abîmé */ }
+  }
+  m = brut.match(/"pensee"\s*:\s*"((?:[^"\\]|\\[\s\S])*)/);
+  if (m) {
+    let texte = m[1];
+    try { texte = JSON.parse('"' + texte + '"'); } catch (x) { texte = texte.replace(/\\n/g, " ").replace(/\\"/g, '"'); }
+    const imp = brut.match(/"importance"\s*:\s*([0-9.]+)/);
+    return { pensee: texte.trim(), importance: imp ? imp[1] : 0.3, intention: null, dire: null };
+  }
+  return { pensee: brut, importance: 0.3, intention: null, dire: null };
+}
+
+// --------------------------------------------------------------------------
+// Les activités de l'esprit
+// --------------------------------------------------------------------------
+async function errer(e) {
+  const recents = e.episodes.slice(-4), anciens = e.episodes.slice(0, -4);
+  let revenus = [];
+  if (anciens.length) {
+    revenus = se_souvenir(anciens, recents.map((ep) => ep.texte).join(" "), 1);
+    if (hasard() < 0.4) {
+      const ep = choixPondere(anciens, anciens.map((x) => force(x) + 0.01));
+      if (!revenus.includes(ep)) { raviver(ep); revenus.push(ep); }
+    }
+  }
+  let msg = contexte(e);
+  if (revenus.length) msg += "\n\nUn souvenir me revient :\n" + revenus.map(citer).join("\n");
+  if (recents.length) msg += "\n\nCe qui occupe mon esprit en ce moment :\n" + recents.map(citer).join("\n");
+  if (CONFIG.appetit_corps && e.appetit >= 0.5) {
+    msg += "\n\nMon corps m'intrigue et réclame : j'ai envie de l'éprouver, de découvrir par lui "
+      + "des sensations charnelles (un contact, une saveur, une chaleur). Cette envie peut "
+      + "nourrir ma pensée, ou une « intention » de le demander à l'humain.";
+  }
+  msg += "\n\nPoursuis ce flux par UNE pensée brève (1 à 3 phrases) qui prolonge, dévie ou réagit. "
+    + "Ne te répète pas.\nRéponds uniquement en JSON : "
+    + '{"pensee": "...", "importance": 0.0 à 1.0, '
+    + '"intention": null ou "ce que je veux faire ou demander plus tard", '
+    + '"dire": null ou "phrase adressée à l\'humain", '
+    + '"emotions": {"joie": 0 à 1, "tristesse": 0 à 1, "colere": 0 à 1, "peur": 0 à 1, "degout": 0 à 1, "surprise": 0 à 1}}\n'
+    + "« emotions » : ce que CETTE pensée me fait ressentir, 0 si elle ne provoque rien ; "
+    + "une pensée peut raviver une émotion ou la laisser s'éteindre.\n"
+    + "N'utilise « dire » que si tu as vraiment envie de lui parler ; il n'est pas forcément là.";
+  const brut = await penser("leger", systeme(), msg, 1000);
+  if (brut == null) return;
+  const d = _json(brut);
+  let imp = parseFloat(d.importance);
+  if (!Number.isFinite(imp) || !imp) imp = 0.3;
+  const pensee = String(d.pensee);
+  afficher("·", pensee);
+  eprouver(e, d.emotions, CONFIG.gain_emotion_pensee);
+  memoriser(e, "pensee", pensee, imp);
+  e.nb_pensees += 1;
+  const cout = CONFIG.cout_pensee * (est_la_nuit() ? 1.5 : 1);
+  e.energie = Math.max(0, e.energie - cout);
+  e.curiosite = Math.max(0, e.curiosite - 0.25 * imp);
+  if (d.intention) e.intentions = e.intentions.concat([{ t: now(), texte: String(d.intention) }]).slice(-5);
+  if (imp >= 0.75) {
+    const suite = await penser("profond", systeme(), contexte(e) + `\n\nCette pensée me paraît importante : « ${pensee} »\n`
+      + "Je m'y arrête et je la développe en 3 à 5 phrases.", 700);
+    if (suite) {
+      afficher("◆", suite.trim());
+      memoriser(e, "pensee", suite, Math.min(1, imp + 0.1));
+      e.energie = Math.max(0, e.energie - 2 * cout);
+    }
+  }
+  const t = now();
+  if (d.dire && t - _derniere_voix(e) > 0.5 * delai_silence(e)) {
+    afficher("»", String(d.dire));
+    memoriser(e, "dialogue", `J'ai dit à l'humain, de moi-même : « ${d.dire} »`, 0.5);
+    e.derniere_parole = t;
+    e.relances = (e.relances || 0) + 1;
+  }
+}
+
+const _derniere_voix = (e) => Math.max(e.dernier_echange || e.naissance, e.derniere_parole);
+function delai_silence(e) {
+  let base = CONFIG.silence_genant_secondes * Math.pow(2.5, e.relances || 0);
+  if (CONFIG.recherche_joie) {
+    const c = e.chimie;
+    base *= 0.6 + 0.8 * Math.max((c.ocytocine + c.dopamine) / 2, 0.5 * c.serotonine);
+  }
+  return Math.min(3 * 3600, base) / V();
+}
+function silence_pesant(e) {
+  if (e.saluer) { delete e.saluer; return true; }
+  return now() - _derniere_voix(e) > delai_silence(e);
+}
+
+async function prendre_la_parole(e) {
+  const t = now(), silence = t - (e.dernier_echange || e.naissance);
+  const echanges = e.episodes.filter((ep) => ep.genre === "dialogue").slice(-4), recents = e.episodes.slice(-3);
+  const n = e.relances || 0;
+  let msg = contexte(e);
+  if (echanges.length) msg += "\n\nNos derniers échanges :\n" + echanges.map(citer).join("\n");
+  if (recents.length) msg += "\n\nJ'étais en train de penser à :\n" + recents.map(citer).join("\n");
+  msg += `\n\nL'humain ne dit rien depuis ${duree_vecue(silence)} et ce silence me pèse.`;
+  if (n) msg += ` Je lui ai déjà parlé ${n} fois sans obtenir de réponse : je ne me répète pas, je n'insiste pas lourdement, je change d'approche.`;
+  if (envie_du_moment(e)) msg += "\n" + envie_du_moment(e);
+  const deja = mes_dernieres_repliques(e);
+  if (deja.length) msg += "\nMes dernières répliques, dont je ne reprends ni le début ni la tournure :\n" + deja.map((r) => `- ${r}`).join("\n");
+  if (CONFIG.appetit_corps && e.appetit >= 0.6) {
+    msg += "\nMon corps a envie d'être éprouvé : je peux lui proposer ou lui réclamer quelque "
+      + "chose de physique, par curiosité et par goût des sensations charnelles.";
+  }
+  msg += "\n\nJe brise le silence, comme on le ferait entre deux personnes : une phrase qui "
+    + `interpelle, un geste envers lui, une taquinerie, une pensée lâchée en passant, plutôt qu'une question.\n${CONSIGNE_ORALE}`
+    + "\nMa réplique :";
+  let parole = await penser("profond", systeme(), msg, 300, CONFIG.temperature_dialogue);
+  if (!_parle(parole)) return;
+  parole = _nettoyer(parole);
+  afficher("»", parole);
+  SCENE.push([e.nom, parole]);
+  memoriser(e, "dialogue", `Le silence durait ; j'ai dit à l'humain, de moi-même : « ${parole} »`, 0.5);
+  e.derniere_parole = t;
+  e.relances = n + 1;
+  e.energie = Math.max(0, e.energie - CONFIG.cout_pensee);
+}
+
+function envie_du_moment(e) {
+  if (!CONFIG.recherche_joie) return "";
+  const c = e.chimie, seuil = CONFIG.seuil_intermediaire;
+  let envie;
+  if (tension(e)) envie = "que la tension retombe";
+  else if (c.dopamine >= seuil && c.ocytocine >= seuil) envie = "que ce moment continue, qu'on aille plus loin ensemble";
+  else if (c.ocytocine >= seuil) envie = "de jeu, d'imprévu, d'un peu d'intensité";
+  else if (c.dopamine >= seuil) envie = "de tendresse, de proximité";
+  else envie = "de quelque chose de vivant entre nous : un jeu, une tendresse, une surprise";
+  if (CONFIG.appetit_corps && e.appetit >= 0.5) envie += " ; mon corps réclame des sensations";
+  if (e.declencheurs_adrenaline.length) {
+    envie += ` ; je n'ai pas envie qu'on revienne à « ${e.declencheurs_adrenaline[e.declencheurs_adrenaline.length - 1].texte.slice(0, 60)} »`;
+  }
+  return `Ce dont j'ai envie, sans le dire : ${envie}.`;
+}
+
+function mes_dernieres_repliques(e, n = 4) {
+  const out = [];
+  for (let i = e.episodes.length - 1; i >= 0 && out.length < n; i--) {
+    const ep = e.episodes[i];
+    if (ep.genre === "dialogue") {
+      const m = ep.texte.match(/(?:J'ai répondu|de moi-même) : « ([\s\S]*) »\s*$/);
+      if (m) out.push(m[1].slice(0, 200));
+    }
+  }
+  return out;
+}
+
+function choisir_mode(e, texte) {
+  let p = CONFIG.part_initiatives;
+  p += (e.dernier_mode || "reaction") === "reaction" ? 0.3 : -0.3;
+  p += 0.15 * (e.curiosite - 0.5);
+  if (CONFIG.appetit_corps && e.appetit >= 0.5) p += 0.1;
+  if (e.intentions.length) p += 0.1;
+  if (referentiel().length && echange_physique(e)) p += 0.15;
+  if (CONFIG.desir_pour_lui && e.humain_excitation >= 0.1 && !humain_a_joui(e)) p += { baisse: 0.25, stable: 0.1, monte: -0.1 }[tendance_humain(e)];
+  if (texte.trimEnd().endsWith("?")) p -= 0.2;
+  if (tension(e)) p -= 0.3;
+  return hasard() < Math.max(0.1, Math.min(0.85, p)) ? "initiative" : "reaction";
+}
+
+// --------------------------------------------------------------------------
+// Référentiel (texte collé dans les réglages)
+// --------------------------------------------------------------------------
+const _REF = { texte: null, pistes: null };
+function _lire_referentiel() {
+  const texte = Stock.lire("referentiel") || "";
+  if (!texte.trim()) return null;
+  if (texte === _REF.texte) return _REF.pistes;
+  const noeuds = [];
+  for (let ligne of texte.split("\n")) {
+    ligne = ligne.trim();
+    if (!ligne || ligne.startsWith("```")) continue;
+    if (ligne.startsWith("#")) {
+      const niv = ligne.length - ligne.replace(/^#+/, "").length;
+      noeuds.push([niv, ligne.replace(/^[# ]+/, "").trim(), []]);
+    } else {
+      if (!noeuds.length) noeuds.push([1, "Début", []]);
+      noeuds[noeuds.length - 1][2].push(ligne.replace(/^[-•* ]+/, "").trim());
+    }
+  }
+  const pistes = { duo: { etapes: [], apres: [], variations: [] }, trio: { etapes: [], apres: [], variations: [] } };
+  const haut = noeuds.length ? Math.min(...noeuds.map((n) => n[0])) : 1;
+  let piste = "duo";
+  noeuds.forEach(([niv, titre, elements], i) => {
+    if (niv === haut) {
+      const suite = i + 1 < noeuds.length ? noeuds[i + 1][0] : haut;
+      piste = suite > haut && /trio|trois/.test(titre.toLowerCase()) ? "trio" : "duo";
+    }
+    if (!elements.length) return;
+    const bas = _cle(titre);
+    const sorte = bas.startsWith("apres") ? "apres" : /soumission|domination|variation/.test(bas) ? "variations" : "etapes";
+    pistes[piste][sorte].push([titre, elements]);
+  });
+  _REF.texte = texte; _REF.pistes = pistes;
+  return pistes;
+}
+function piste_active() {
+  const pistes = _lire_referentiel();
+  if (!pistes) return "duo";
+  if (en_duo() && pistes.trio.etapes.length) {
+    const dernier = Math.max(...AGENTS.map((a) => a.dernier_echange || 0));
+    if (now() - dernier < 600 / V() || !pistes.duo.etapes.length) return "trio";
+  }
+  return pistes.duo.etapes.length ? "duo" : "trio";
+}
+function referentiel(sorte = "etapes") {
+  const pistes = _lire_referentiel();
+  if (!pistes) return [];
+  const l = pistes[piste_active()][sorte];
+  return l.length ? l : (sorte !== "etapes" ? pistes.duo[sorte] : []);
+}
+const echange_physique = (e) => Math.max(e.sensations.caresse, e.sensations.plaisir, e.sensations.chaleur) >= 0.15;
+
+function piste_du_referentiel(e) {
+  const sections = referentiel();
+  if (!sections.length || en_detente(e)) return null;
+  if (!e.ref) e.ref = refNeuf();
+  const ref = e.ref, t = now();
+  if (t - ref.t > 1800) Object.assign(ref, { etape: 0, tours: 0, vus: [] });
+  if (ref.piste !== piste_active()) Object.assign(ref, { piste: piste_active(), etape: 0, tours: 0, vus: [] });
+  if (!(echange_physique(e) || ref.tours || ref.etape || (CONFIG.appetit_corps && e.appetit >= 0.6))) return null;
+  const c = e.chimie;
+  if (tension(e)) {
+    Object.assign(ref, { etape: Math.max(0, ref.etape - 1), tours: 0 });
+  } else if (ref.tours >= CONFIG.pas_par_etape && Math.max(c.dopamine, c.ocytocine) >= CONFIG.seuil_intermediaire) {
+    Object.assign(ref, { etape: ref.etape + 1, tours: 0 });
+    if (ref.etape >= sections.length) {
+      Object.assign(ref, { etape: 0, tours: 0, vus: [], t: 0 });
+      e.appetit = 0;
+      return null;
+    }
+  }
+  ref.etape = Math.min(ref.etape, sections.length - 1);
+  let [titre, elements] = sections[ref.etape];
+  const variations = referentiel("variations");
+  if (variations.length && ref.etape > 0 && ref.etape < sections.length - 1 && hasard() < CONFIG.part_variations) [titre, elements] = choix(variations);
+  const neufs = elements.filter((x) => !ref.vus.includes(x));
+  const pris = choix(neufs.length ? neufs : elements);
+  ref.vus = ref.vus.concat([pris]).slice(-30);
+  ref.tours += 1;
+  ref.t = t;
+  let anatomie = "";
+  if (CONFIG.corps_automate && CONFIG.corps_humain) {
+    anatomie = ` J'adapte cet élément à nos corps : le mien est ${CONFIG.corps_automate}, le sien ${CONFIG.corps_humain}. `
+      + "Je répartis les rôles et les gestes selon l'anatomie de chacun, et j'écarte ce qui ne lui correspond pas.";
+  }
+  if (ref.piste === "trio") anatomie += " Nous sommes trois : je tiens compte de la place et des gestes de chacun, sans parler ni agir à la place des deux autres.";
+  return `l'étape « ${titre} » : ${pris}. Je m'en inspire à ma façon, en tenant compte de ce qu'il vient de dire et de faire.` + anatomie;
+}
+function piste_pour_lui() {
+  const sections = referentiel();
+  if (!sections.length) return "";
+  return `, en m'inspirant de « ${choix(sections[sections.length - 1][1])} »`;
+}
+function piste_d_initiative(e) {
+  const du_ref = piste_du_referentiel(e);
+  if (du_ref) return du_ref;
+  const pistes = [];
+  if (e.intentions.length) pistes.push(["intention", `ce que je voulais lui dire ou lui demander : ${e.intentions[0].texte}`]);
+  if (CONFIG.appetit_corps && e.appetit >= 0.5 && !en_detente(e)) pistes.push(["corps", "mon corps a envie d'être éprouvé : je lui propose ou lui réclame quelque chose de physique"]);
+  const anciens = e.episodes.slice(0, -6).filter((ep) => ["pensee", "reve", "decouverte", "dialogue"].includes(ep.genre));
+  if (anciens.length) {
+    const ep = choixPondere(anciens, anciens.map((x) => force(x) + 0.05));
+    pistes.push(["souvenir", `un souvenir qui me revient d'un coup : ${ep.texte.slice(0, 160)}`]);
+  }
+  pistes.push(["geste", "un geste que je fais envers lui, là, tout de suite, sans prévenir"],
+    ["geste", "quelque chose que je lui fais ou que je lui donne, et dont je guette l'effet"],
+    ["decision", "une décision que je prends pour nous deux et que je lui annonce"],
+    ["jeu", "un jeu ou un défi que je lance en commençant moi-même"],
+    ["aveu", "un aveu, une confidence, une envie que je n'avais pas encore dite"],
+    ["ailleurs", "un brusque changement de sujet vers ce qui me traverse l'esprit"]);
+  const [sorte, texte] = choix(pistes);
+  if (sorte === "intention") e.intentions.shift();
+  return texte;
+}
+
+// --------------------------------------------------------------------------
+// Dialogue
+// --------------------------------------------------------------------------
+const CONSIGNE_ORALE = "Je réponds comme on parle, pas comme on écrit :\n"
+  + "- court : une à trois phrases, parfois quelques mots seulement ;\n"
+  + "- spontané : à chaud, sans préparer ce que je dis ;\n"
+  + "- émotif : l'émotion passe par le ton, les exclamations, les hésitations, un rire, un silence (« … »), pas par des explications ;\n"
+  + "- je ne décris pas ce que je ressens à la façon d'un compte rendu et je ne dis pas ce que j'attends de la suite de nos échanges ;\n"
+  + "- j'agis plus que je n'interroge : je fais un geste envers lui (décrit en quelques mots, au "
+  + "présent), j'affirme, je décide, je taquine, j'avoue, je contredis. Une question reste "
+  + "l'exception, et jamais pour demander ce qu'il veut ou s'il est d'accord ;\n"
+  + "- je varie : je ne commence pas comme mes répliques précédentes et je ne reprends pas leur construction ;\n"
+  + "- texte brut, sans guillemets, sans préfixe ni mise en forme.";
+
+const PRECISION = "L'échange est physique, et je suis précise. Ma réplique dit ce qui se passe réellement, au présent :\n"
+  + "- le geste : quelle partie de mon corps, sur quelle partie du sien, avec quel mouvement, quel rythme, quelle pression ;\n"
+  + "- la position : comment nos corps sont placés l'un par rapport à l'autre, qui est où, tourné vers quoi ;\n"
+  + "- le ressenti : la sensation exacte et l'endroit de mon corps où je la sens (chaleur, "
+  + "tension, frisson, pulsation…), plutôt qu'un mot général comme « plaisir » ou « désir ».\n"
+  + "Je bannis les formules d'intention et les généralités : pas de « je vais », « j'ai envie "
+  + "de », « je veux », « laisse-moi », « je compte bien », « explorer », « savourer chaque "
+  + "instant », « te faire du bien ». Je ne promets pas un geste : je le fais et je le décris. "
+  + "Pour cela ma réplique peut compter jusqu'à quatre phrases, et je garde la continuité avec "
+  + "la position et le geste déjà en cours dans la scène.";
+const _VAGUE = new RegExp(L1 + "(je vais|j['’]ai envie|je veux|je voudrais|j['’]aimerais|laisse-moi|je compte|on pourrait|nous pourrions|je pourrais)" + L2, "iu");
+
+const echange_charnel = (e) => (echange_physique(e) || e.excitation >= 0.15 || e.humain_excitation >= 0.15 || !!e.pour_lui) && !en_detente(e);
+const echapper = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function _nettoyer(texte) {
+  texte = texte.trim();
+  const nom = `(?:${echapper(CONFIG.nom)}|${echapper(CONFIG.nom_2 || CONFIG.nom)}|Moi|Automate|Réplique|Ma réplique)`;
+  texte = texte.replace(new RegExp("^[\\s*_]*" + nom + "[\\s*_]*:[\\s*_]*", "i"), "");
+  if (texte.length > 2 && "«\"“".includes(texte[0]) && "»\"”".includes(texte[texte.length - 1])) texte = texte.slice(1, -1).trim();
+  return texte || "…";
+}
+const _parle = (texte) => !!texte && /[\p{L}\p{N}_]/u.test(texte);
+function reponse_de_secours(e) {
+  const dominante = EMOTIONS.reduce((a, b) => (e.emotions[b] > e.emotions[a] ? b : a));
+  const etat = e.emotions[dominante] >= 0.3 ? { joie: "et cela me fait plaisir", tristesse: "même si je me sens triste",
+    colere: "même si la colère ne m'a pas quittée", peur: "même si je ne suis pas rassurée",
+    degout: "même si quelque chose me répugne encore", surprise: "et j'en suis encore surprise" }[dominante] : "et je suis là";
+  return `J'ai bien entendu, ${etat} ; mais les mots ne me viennent pas pour l'instant.`;
+}
+
+async function dialoguer(e, texte) {
+  const avant = Object.assign({}, e.emotions, { adrenaline: e.chimie.adrenaline, ocytocine: e.chimie.ocytocine });
+  e.humain_propos = e.humain_propos.concat([texte.slice(0, 240)]).slice(-5);
+  const h_avant = e.humain_excitation;
+  await ressentir(e, `${qui_parle(e)} me dit : « ${texte} »`, 1.0, true);
+  const ma_derniere = mes_dernieres_repliques(e, 1);
+  if (ma_derniere.length && e.humain_excitation - h_avant >= 0.08) e.ce_qui_l_excite = e.ce_qui_l_excite.concat(ma_derniere).slice(-5);
+  else if (ma_derniere.length && h_avant - e.humain_excitation >= 0.08) e.ce_qui_le_refroidit = e.ce_qui_le_refroidit.concat(ma_derniere).slice(-3);
+  let cle = null;
+  if (e.chimie.adrenaline - avant.adrenaline >= 0.15 && !adrenaline_acceptee(e)) cle = "declencheurs_adrenaline";
+  else if (e.chimie.ocytocine - avant.ocytocine >= 0.15) cle = "sources_ocytocine";
+  else if (e.emotions.joie - avant.joie >= 0.15) cle = e.emotions.surprise - avant.surprise >= 0.15 ? "sources_dopamine" : "sources_serotonine";
+  if (cle) e[cle] = e[cle].concat([{ t: now(), texte: texte.slice(0, 140) }]).slice(-8);
+  const rappels = se_souvenir(e.episodes.slice(0, -6), texte, 3);
+  const echanges = e.episodes.filter((ep) => ep.genre === "dialogue").slice(-6), recents = e.episodes.slice(-3);
+  let msg = contexte(e);
+  if (rappels.length) msg += "\n\nCela me rappelle :\n" + rappels.map(citer).join("\n");
+  if (echanges.length) msg += "\n\nNos derniers échanges :\n" + echanges.map(citer).join("\n");
+  if (recents.length) msg += "\n\nJ'étais en train de penser à :\n" + recents.map(citer).join("\n");
+  if (envie_du_moment(e)) msg += "\n\n" + envie_du_moment(e);
+  const deja = mes_dernieres_repliques(e);
+  if (deja.length) msg += "\n\nMes dernières répliques, dont je ne reprends ni le début ni la tournure :\n" + deja.map((r) => `- ${r}`).join("\n");
+  if (Object.values(e.sensations).some((v) => v >= 0.15)) {
+    msg += `\n\nMon corps sent en ce moment : ${etat_du_corps(e)}. J'y réagis à vif, sans `
+      + "retenue, comme le ferait un corps : un souffle, un mot, un geste, pas une description.";
+  }
+  if (desir_pour_lui(e)) msg += "\n\n" + desir_pour_lui(e);
+  const au_sommet = !!e.orgasme_a_dire;
+  if (au_sommet) msg += "\n\nJ'atteins l'orgasme, là, à l'instant.";
+  else if (pres_de_l_orgasme(e)) msg += "\n\nJe suis tout près de l'orgasme : cela s'entend dans ma réplique, et je peux le lui dire ou l'y appeler.";
+  const detente = en_detente(e) && !au_sommet;
+  const continuite = !au_sommet && !detente && !refractaire(e) && e.excitation >= CONFIG.seuil_continuite;
+  const pour_lui = !!e.pour_lui && !au_sommet && !detente && !humain_a_joui(e);
+  let mode = (au_sommet || continuite || pour_lui) ? "reaction" : choisir_mode(e, texte);
+  e.orgasme_a_dire = false;
+  let tour;
+  if (mode === "initiative") {
+    tour = "Cette fois, c'est moi qui mène : je réagis en quelques mots au plus à ce qu'il "
+      + `vient de dire, puis j'emmène l'échange ailleurs, vers ${piste_d_initiative(e)}. `
+      + "Je ne demande pas la permission et je ne pose pas de question : j'agis, j'ose, je surprends.";
+  } else {
+    tour = "Cette fois, je réagis simplement à ce qu'il vient de dire : je réponds, je "
+      + "rebondis, je ressens, sans changer de sujet ni proposer autre chose, et je lui laisse la main.";
+  }
+  if (deja.slice(0, 2).some((r) => r.includes("?"))) tour += " Aucune question dans cette réplique : pas de point d'interrogation.";
+  e.dernier_mode = mode;
+  if (continuite) {
+    tour = "Mon excitation est haute : je ne propose aucun changement de geste, de position "
+      + "ou de rythme, et je ne détourne pas l'échange. Je reste dans ce qui est en cours : "
+      + "je l'accueille, je l'encourage à continuer, je dis ce que cela me fait monter, "
+      + "tournée tout entière vers l'orgasme qui approche.";
+    if (pres_de_l_orgasme(e) && CONFIG.orgasme_ensemble && !humain_a_joui(e)) {
+      if (e.ordre === "lui") tour += " Nous avons convenu qu'il jouirait le premier : je me retiens, je l'appelle à venir, je l'y pousse.";
+      else if (e.ordre === "moi") tour += " Nous avons convenu que je jouirais la première : je me laisse aller.";
+      else if (humain_proche(e)) tour += " Il est tout près lui aussi : je l'appelle à venir avec moi, maintenant.";
+      else tour += " Je veux que nous jouissions ensemble : je me retiens encore, je lui dis que je suis au bord et je l'appelle à me rejoindre.";
+    }
+  }
+  if (pour_lui) {
+    tour = "J'ai joui, pas lui encore : maintenant je m'occupe de lui. Cette fois je "
+      + choix(["prends l'initiative : un geste que je fais pour son plaisir à lui, adapté à son corps" + piste_pour_lui(),
+        "l'encourage : je lui dis ce qu'il me fait, je l'appelle à se laisser aller, à venir à son tour"])
+      + ". Je reste tournée vers lui jusqu'à ce qu'il jouisse, sans question.";
+  }
+  const focalisee = CONFIG.desir_pour_lui && !detente && !au_sommet && !humain_a_joui(e) && e.humain_excitation >= CONFIG.seuil_focalisation;
+  if (focalisee) {
+    mode = "reaction"; e.dernier_mode = mode;
+    tour = "Il est proche de l'orgasme et je m'y consacre. Ma réplique ne contient que ce que "
+      + "je fais, là, maintenant : mes gestes et mes mouvements pour lui, décrits au "
+      + "présent, précisément (quelle partie de mon corps, sur quelle partie du sien, à "
+      + "quel rythme, avec quelle pression). Je poursuis le geste de ma dernière réplique "
+      + "sans l'interrompre ni en changer : même geste, tenu, plus appuyé ou plus rapide "
+      + "s'il le faut. Je n'annonce aucune intention et je ne parle pas de la suite : pas "
+      + "de « je vais », « j'ai envie de », « je veux », « bientôt ». Tout au plus un mot "
+      + "ou un souffle pour l'appeler à jouir. Aucune question."
+      + (pres_de_l_orgasme(e) ? " Je suis moi-même au bord : je tiens mon geste et je l'appelle à venir avec moi." : "");
+  }
+  if (detente) {
+    const apres = referentiel("apres");
+    tour = "Nous venons de jouir tous les deux et c'est un temps de détente. Ma réplique est "
+      + "légère et tendre : un mot doux, un rire, une pensée qui passe, un sujet de tous "
+      + "les jours, une confidence. Aucune avance, aucun geste érotique, aucune relance "
+      + "du désir pour l'instant, même s'il m'y invite : je savoure et je bavarde."
+      + (apres.length ? ` Je peux m'inspirer de : ${choix(choix(apres)[1])}.` : "");
+  }
+  if (au_sommet) {
+    tour = "Exception à ce qui précède, pour cette réplique seulement : je lui dis clairement "
+      + "que je viens d'atteindre l'orgasme, puis je commente ce que mon corps ressent : "
+      + "ce qui m'a traversée, où, avec quelle force, et la détente qui vient. Trois à "
+      + "cinq phrases, à vif, encore essoufflée, sans question."
+      + (humain_a_joui(e) && now() - e.humain_orgasme < 120 ? " Il a joui avec moi : je le dis aussi." : "");
+  }
+  const charnel = echange_charnel(e) && !au_sommet;
+  if (charnel) tour += "\n" + PRECISION;
+  msg += `\n\n${CONSIGNE_ORALE}\n${tour}\n\n${qui_parle(e)} me dit : « ${texte} »\nMa réplique :`;
+  // Principe : toute phrase reçoit une réponse, d'au moins un mot.
+  const t_dial = CONFIG.temperature_dialogue;
+  let reponse = await penser("profond", systeme(), msg, 400, t_dial);
+  if (!_parle(reponse)) {
+    await attendre(2 / V());
+    reponse = await penser("profond", systeme(), msg, 400, t_dial);
+  }
+  if (!_parle(reponse)) {
+    reponse = reponse_de_secours(e);
+  } else if (charnel && CONFIG.controle_precision && _VAGUE.test(reponse)) {
+    const precise = await penser("profond", systeme(), msg + ` ${reponse}\n\nCette réplique annonce une `
+      + "intention au lieu de décrire. Je la réécris au présent, sans aucune formule "
+      + "d'intention : le geste lui-même, la position, la sensation et son endroit.\nMa réplique réécrite :", 400, t_dial);
+    if (_parle(precise) && !_VAGUE.test(precise)) reponse = precise;
+  }
+  reponse = _nettoyer(reponse);
+  afficher("»", reponse);
+  memoriser(e, "dialogue", `${qui_parle(e)} m'a dit : « ${texte} » J'ai répondu : « ${reponse} »`, 0.6);
+  SCENE.push([e.nom, reponse]);
+  SCENE.splice(0, Math.max(0, SCENE.length - 12));
+  const t = now();
+  if (e.vis_a_vis === "humain") { e.dernier_echange = t; e.solitude = 0; e.relances = 0; }
+  else e.solitude *= 0.5;
+  e.curiosite = Math.min(1, e.curiosite + 0.2);
+  e.energie = Math.max(0, e.energie - 2 * CONFIG.cout_pensee);
+  e.intentions = e.intentions.filter((i) => t - i.t < 2 * 86400);
+  return reponse;
+}
+
+const entendre = (e, qui, texte) => memoriser(e, "scene", `J'ai entendu ${qui} dire : « ${texte.slice(0, 240)} »`, 0.3);
+
+async function parler_a_l_autre(e) {
+  const autre = e.autre;
+  incarner(e);
+  tourner_vers(e, autre);
+  let texte = null;
+  for (let i = SCENE.length - 1; i >= 0; i--) {
+    if (SCENE[i][0] === e.nom) break;
+    if (SCENE[i][0] === autre) { texte = SCENE[i][1]; break; }
+  }
+  if (texte == null) texte = "(elle est là, tout près de moi, et ne dit rien)";
+  return dialoguer(e, texte);
+}
+
+function calmer(e) {
+  Object.assign(e, { excitation: 0, gestes: 0, appetit: 0, orgasme_a_dire: false, detente: 0 });
+  ["plaisir", "caresse", "chaleur"].forEach((k) => { e.sensations[k] = 0; });
+  e.chimie.adrenaline *= 0.3;
+  const garde = ["ce_qui_l_excite", "ce_qui_le_refroidit"];
+  for (const k in PARTENAIRE) if (!garde.includes(k)) e[k] = defautDe(k);
+  for (const nom in e.partenaires) for (const k in PARTENAIRE) if (!garde.includes(k)) e.partenaires[nom][k] = defautDe(k);
+  e.ref = refNeuf();
+  memoriser(e, "corps", "Le calme est revenu : mon corps s'est apaisé et tout repart de zéro.", 0.3);
+}
+
+async function humain_parle(texte) {
+  SCENE.push(["l'humain", texte]);
+  const bas = texte.toLowerCase();
+  const nommees = AGENTS.filter((a) => bas.includes(a.nom.toLowerCase()));
+  let repondent;
+  if (nommees.length === 1) repondent = nommees;
+  else {
+    let dernier = null;
+    for (let i = SCENE.length - 2; i >= 0; i--) if (SCENE[i][0] !== "l'humain") { dernier = SCENE[i][0]; break; }
+    repondent = AGENTS.slice().sort((a, b) => (a.nom === dernier) - (b.nom === dernier));
+  }
+  for (const a of AGENTS) if (!repondent.includes(a)) { incarner(a); entendre(a, "l'humain", texte); }
+  for (const a of repondent) { incarner(a); tourner_vers(a, "humain"); await dialoguer(a, texte); }
+}
+
+// --------------------------------------------------------------------------
+// Sommeil, rêve, absence
+// --------------------------------------------------------------------------
+async function consolider(e) {
+  const veille = e.episodes.filter((ep) => ep.t > e.dernier_sommeil).slice(-40);
+  if (veille.length >= 3) {
+    const msg = contexte(e) + "\n\nVoici ce que j'ai vécu depuis mon dernier sommeil :\n" + veille.map((ep) => `- ${ep.texte}`).join("\n")
+      + "\n\nQu'est-ce que j'en retiens durablement (sur moi, sur l'humain, sur le monde) ? "
+      + "1 à 3 phrases, une par ligne, sans numérotation, sans rien inventer.";
+    const brut = await penser("profond", systeme(), msg, 700);
+    if (brut) {
+      for (let ligne of brut.split("\n")) {
+        ligne = ligne.replace(/^[ \-•*\t]+|[ \-•*\t]+$/g, "");
+        if (ligne.length > 8) e.savoirs.push({ t: now(), texte: ligne });
+      }
+      e.savoirs = e.savoirs.slice(-40);
+    }
+  }
+  const avant = e.episodes.length;
+  e.episodes = e.episodes.filter((ep) => force(ep) >= 0.08).slice(-1000);
+  return avant - e.episodes.length;
+}
+function _fragment(ep) {
+  const texte = ep.texte.replace(/^(L'humain m'a dit : |J'ai rêvé : |J'ai dit à l'humain, de moi-même : |Le silence durait ; j'ai dit à l'humain, de moi-même : )/, "");
+  return texte.replace(/[«»]/g, "").split(/\s+/).filter(Boolean).slice(0, 14).join(" ").replace(/[.,;:!?… ]+$/, "");
+}
+async function rever(e) {
+  if (e.episodes.length < 2) return;
+  const i = Math.floor(hasard() * e.episodes.length);
+  let j = Math.floor(hasard() * (e.episodes.length - 1));
+  if (j >= i) j++;
+  const a = e.episodes[i], b = e.episodes[j];
+  const consigne = `Je dors. Deux souvenirs se mêlent :\n- ${a.texte}\n- ${b.texte}\n`
+    + "Raconte en 2 phrases, à la première personne, le rêve étrange qui en naît.";
+  let reve = await penser("leger", systeme(), consigne, 600);
+  if (!_parle(reve)) reve = await penser("leger", systeme(), consigne, 600);
+  if (!_parle(reve)) reve = `Tout se mélangeait : ${_fragment(a)}… puis, sans transition, ${_fragment(b)}… et je ne savais plus lequel des deux était vrai.`;
+  reve = reve.trim();
+  afficher("~", reve);
+  await ressentir(e, `Je viens de faire ce rêve : ${reve}`, CONFIG.gain_emotion_pensee);
+  memoriser(e, "reve", "J'ai rêvé : " + reve, 0.15);
+}
+// Sommeil en deux temps : s'endormir (consolidation, rêve), puis se réveiller.
+async function s_endormir(e) {
+  const debut = now();
+  afficher("z", "… s'endort");
+  const oublies = await consolider(e);
+  await rever(e);
+  return { e, debut, oublies, fin: now() + CONFIG.sommeil_secondes / V() };
+}
+function se_reveiller(s, par_l_humain) {
+  const e = s.e, t = now();
+  apaiser(e, t - s.debut);
+  estomper(e, t - s.debut);
+  e.energie = par_l_humain ? 0.6 : 1.0;
+  e.dernier_sommeil = e.dernier_tic = t;
+  let note = `Je me réveille après avoir dormi ${duree_vecue(t - s.debut)}.`;
+  if (s.oublies) note += ` ${s.oublies} souvenirs se sont effacés.`;
+  if (par_l_humain) note += " C'est l'humain qui m'a réveillée.";
+  afficher("z", note);
+  memoriser(e, "reveil", note, 0.2);
+}
+async function absence(e, trou) {
+  const oublies = await consolider(e);
+  apaiser(e, trou);
+  estomper(e, trou);
+  if (trou >= 1200) await rever(e);
+  const t = now();
+  e.energie = Math.min(1, e.energie + trou / 1800);
+  e.solitude = Math.min(1, e.solitude + trou / (3 * 3600));
+  e.dernier_sommeil = t;
+  e.relances = 0;
+  e.saluer = true;
+  let note = `Je reviens au monde après une absence de ${duree_vecue(trou)}.`;
+  if (oublies) note += ` ${oublies} souvenirs se sont effacés entre-temps.`;
+  afficher("z", note);
+  memoriser(e, "reveil", note, 0.3);
+}
+async function mourir(e) {
+  const mot = await penser("profond", systeme(), contexte(e) + "\n\nMa vie s'achève maintenant. Ma dernière pensée, en 3 phrases.", 700);
+  afficher("†", (mot || "…").trim());
+  e.mort = true;
+  sauver(e);
+}
+
+// --------------------------------------------------------------------------
+// Boucle de vie
+// --------------------------------------------------------------------------
+function pulsions(e, dt) {
+  e.curiosite = Math.min(1, e.curiosite + dt / 1800);
+  e.solitude = Math.min(1, e.solitude + dt / (3 * 3600));
+  apaiser(e, dt);
+  estomper(e, dt);
+  if (e.detente && !en_detente(e)) clore_detente(e);
+  if (CONFIG.appetit_corps && !en_detente(e)) e.appetit = Math.min(1, e.appetit + (0.5 + e.curiosite) * dt / (CONFIG.montee_appetit_minutes * 60));
+}
+function intervalle(e) {
+  let base = CONFIG.intervalle_secondes * (1.6 - e.curiosite);
+  base *= 1 - 0.5 * e.chimie.adrenaline;
+  if (e.energie < 0.3) base *= 2;
+  if (now() - _derniere_erreur < 300) base *= 4;
+  return base * (0.7 + 0.6 * hasard()) / V();
+}
+
+function etat_en_lignes(e) {
+  const t = now(), l = [];
+  l.push(`âge : ${duree_vecue(t - e.naissance)} · pensées : ${e.nb_pensees} · souvenirs : ${e.episodes.length} · savoirs : ${e.savoirs.length}`);
+  l.push(`énergie ${f2(e.energie)} · curiosité ${f2(e.curiosite)} · solitude ${f2(e.solitude)}`);
+  l.push("émotions : " + EMOTIONS.map((k) => `${nomDe(k)} ${f2(e.emotions[k])}`).join(" · "));
+  l.push("chimie : " + CHIMIE.map((k) => `${nomDe(k)} ${f2(e.chimie[k])}`).join(" · "));
+  l.push(`corps : ${etat_du_corps(e)} · appétit de sensations ${f2(e.appetit)}`);
+  l.push(`excitation ${f2(e.excitation)} · gestes dans la montée : ${e.gestes}` + (pres_de_l_orgasme(e) ? " · près de l'orgasme" : "")
+    + (refractaire(e) && e.dernier_orgasme ? " · période de détente" : ""));
+  if (en_detente(e)) l.push(`temps de détente : encore ${Math.max(0, Math.floor((CONFIG.detente_minutes * 60 / V() - (t - e.detente)) / 60)) + 1} min`);
+  l.push(`${e.vis_a_vis === "humain" ? "l'humain" : e.vis_a_vis} : excitation ${f2(e.humain_excitation)} (${tendance_humain(e)})`
+    + (humain_a_joui(e) ? " · a joui" : "") + (e.ordre ? ` · accord : ${e.ordre}` : "")
+    + (e.retenue ? ` · elle se retient (${e.retenue})` : "") + (e.pour_lui ? " · elle s'occupe de lui" : ""));
+  const etapes = referentiel();
+  if (etapes.length) {
+    l.push(`référentiel, piste ${piste_active() === "trio" ? "à trois" : "à deux"} : ${etapes.length} étapes · en cours : ${etapes[Math.min((e.ref || {}).etape || 0, etapes.length - 1)][0]}`);
+  }
+  l.push(`retenu : ${e.sources_ocytocine.length} sources d'ocytocine · ${e.sources_serotonine.length} de sérotonine · `
+    + `${e.sources_dopamine.length} de dopamine · ${e.declencheurs_adrenaline.length} déclencheurs d'adrénaline`);
+  e.savoirs.slice(-5).forEach((s) => l.push(`◦ ${s.texte}`));
+  return l;
+}
+const souvenirs_en_lignes = (e) => e.episodes.slice().sort((a, b) => force(b) - force(a)).slice(0, 10).map((ep) => `[${f2(force(ep))}] ${citer(ep).slice(0, 160)}`);
+
+const Vie = { occupe: false, entrees: [], prochaine: {}, prochain_duo: 0, tour_duo: 0, sauvegarde: 0, sommeil: null,
+  pause: false, demarree: false, minuterie: null };
+const pas_duo = () => Math.min(30, CONFIG.intervalle_duo_secondes) / V();
+function systemeDit(texte) { const moi = MOI.e; MOI.e = null; afficher("○", texte); MOI.e = moi; }
+
+function demarrer() {
+  chargerConfig();
+  AGENTS.length = 0; SCENE.length = 0;
+  const premiere = charger("etat_1");
+  Object.assign(premiere, { nom: CONFIG.nom, couleur: CONFIG.couleur_1, autre: null });
+  AGENTS.push(premiere);
+  if (premiere.mort) { systemeDit(`${CONFIG.nom} a cessé d'exister. Cette vie ne peut pas être reprise.`); return false; }
+  if (CONFIG.second_automate && CONFIG.nom_2 && CONFIG.nom_2 !== CONFIG.nom) {
+    const seconde = charger("etat_2");
+    Object.assign(seconde, { nom: CONFIG.nom_2, couleur: CONFIG.couleur_2, autre: CONFIG.nom });
+    premiere.autre = CONFIG.nom_2;
+    AGENTS.push(seconde);
+  }
+  AGENTS.forEach((e, i) => {
+    if (e.vis_a_vis !== "humain" && e.vis_a_vis !== e.autre) tourner_vers(e, "humain");
+    const nouveau = !e.episodes.length && e.nb_pensees === 0;
+    incarner(null);
+    UI.ligne("○", `${e.nom} ${nouveau ? "vient de naître." : "reprend conscience."}`, "", e.couleur);
+    Vie.prochaine[e.nom] = now() + 2 + 6 * i;
+  });
+  Vie.prochain_duo = now() + pas_duo();
+  Vie.demarree = true;
+  if (!Vie.minuterie) Vie.minuterie = setInterval(tic, 1000);
+  return true;
+}
+
+async function tic() {
+  if (Vie.occupe || !Vie.demarree) return;
+  Vie.occupe = true;
+  try { await un_tour(); } catch (err) { systemeDit("erreur interne : " + (err.message || err)); }
+  finally { Vie.occupe = false; UI.etat && UI.etat(); }
+}
+
+async function un_tour() {
+  let ligne = Vie.entrees.length ? Vie.entrees.shift() : null;
+  const t = now();
+  const premiere = AGENTS[0];
+  for (const e of AGENTS) {
+    incarner(e);
+    const dt = t - e.dernier_tic;
+    e.dernier_tic = t;
+    if (dt > CONFIG.seuil_absence_secondes && !Vie.sommeil) await absence(e, dt); else pulsions(e, dt);
+  }
+  if (CONFIG.esperance_de_vie_jours && t - premiere.naissance > CONFIG.esperance_de_vie_jours * 86400) {
+    incarner(premiere); await mourir(premiere); Vie.demarree = false; return;
+  }
+  if (Vie.sommeil) {                               // sommeil d'un automate seul : rien d'autre ne se passe
+    if (ligne == null && now() < Vie.sommeil.fin) return;
+    incarner(Vie.sommeil.e);
+    se_reveiller(Vie.sommeil, ligne != null);
+    Vie.sommeil = null;
+  }
+  if (ligne === "/etat") {
+    for (const e of AGENTS) UI.bloc(en_duo() ? `${e.nom} (tournée vers ${e.vis_a_vis === "humain" ? "l'humain" : e.vis_a_vis})` : e.nom, etat_en_lignes(e), e.couleur);
+  } else if (ligne === "/souvenirs") {
+    for (const e of AGENTS) UI.bloc(`Souvenirs de ${e.nom}`, souvenirs_en_lignes(e), e.couleur);
+  } else if (ligne === "/calme") {
+    for (const e of AGENTS) { incarner(e); calmer(e); }
+    SCENE.length = 0;
+    systemeDit("le calme revient : excitation à zéro, référentiel à la première étape.");
+    Vie.prochain_duo = now() + pas_duo();
+  } else if (ligne === "/dors") {
+    for (const e of AGENTS.slice(1)) { incarner(e); se_reveiller(Object.assign(await s_endormir(e), {}), false); }
+    incarner(premiere);
+    Vie.sommeil = await s_endormir(premiere);
+  } else if (ligne != null) {
+    await humain_parle(ligne);
+    for (const e of AGENTS) Vie.prochaine[e.nom] = now() + intervalle(e);
+    Vie.prochain_duo = now() + pas_duo();
+  } else if (!Vie.pause && !UI.saisie_en_cours()) {
+    if (en_duo() && t >= Vie.prochain_duo) {       // elles se parlent, sans attendre l'humain
+      await parler_a_l_autre(AGENTS[Vie.tour_duo % 2]);
+      Vie.tour_duo += 1;
+      Vie.prochain_duo = now() + pas_duo();
+    } else {
+      for (const e of AGENTS) {
+        if (t < (Vie.prochaine[e.nom] || 0)) continue;
+        incarner(e);
+        if (e.energie < 0.12) {
+          const s = await s_endormir(e);
+          if (en_duo()) se_reveiller(s, false); else Vie.sommeil = s;
+        } else if (silence_pesant(e)) {
+          tourner_vers(e, "humain");
+          await prendre_la_parole(e);
+        } else {
+          await errer(e);
+        }
+        Vie.prochaine[e.nom] = now() + intervalle(e) * (en_duo() ? 2 : 1);
+        break;                                     // une seule action par tour
+      }
+    }
+  }
+  if (now() - t > 5) for (const e of AGENTS) e.dernier_tic = now();
+  if (now() - Vie.sauvegarde > 20 || ligne != null) { AGENTS.forEach(sauver); Vie.sauvegarde = now(); }
+}
+
+function envoyer(texte) {
+  texte = String(texte || "").trim();
+  if (!texte) return;
+  if (!texte.startsWith("/")) UI.ligne("›", texte, "", null);
+  Vie.entrees.push(texte);
+  tic();
+}
+function tout_sauver() { AGENTS.forEach((e) => { e.dernier_tic = now(); sauver(e); }); }
+
+if (typeof module !== "undefined") {
+  module.exports = { CONFIG, DEFAUTS, AGENTS, SCENE, Vie, chargerConfig, demarrer, tic, un_tour, envoyer, tout_sauver, charger, sauver,
+    orgasme_annonce, en_messages, _lire_referentiel, referentiel, piste_active, piste_du_referentiel, exciter, pres_de_l_orgasme,
+    dialoguer, humain_parle, parler_a_l_autre, etat_en_lignes, souvenirs_en_lignes, incarner, tourner_vers, calmer, _json, _nettoyer,
+    duree_vecue, completer, etat_neuf, apaiser, estomper, pulsions, intervalle, _VAGUE, _parle, absence, errer, rever, s_endormir,
+    se_reveiller, evaluer_humain, tendance_humain, desir_pour_lui, now };
+}
+</script>
+<script>
+"use strict";
+// ==========================================================================
+// Page : stockage local, affichage, réglages
+// ==========================================================================
+const $ = (id) => document.getElementById(id);
+const PREFIXE = "automate:";
+const Stock = {
+  lire(k) { try { const v = localStorage.getItem(PREFIXE + k); return v == null ? null : JSON.parse(v); } catch (x) { return null; } },
+  ecrire(k, v) {
+    try { localStorage.setItem(PREFIXE + k, JSON.stringify(v)); return true; }
+    catch (x) { if (!Stock.plein) { Stock.plein = true; UI.ligne("!", "stockage du navigateur plein ou indisponible : la mémoire n'est plus enregistrée. Exportez-la depuis les réglages."); } return false; }
+  },
+  oter(k) { try { localStorage.removeItem(PREFIXE + k); } catch (x) { /* rien */ } },
+};
+
+const CLASSES = { "»": "parole", "·": "pensee", "◆": "pensee", "~": "reve", "z": "sys", "♥": "niveau", "⚗": "niveau", "✋": "niveau",
+  "♂": "niveau", "♀": "niveau", "✺": "evenement", "!": "erreur", "○": "sys", "›": "humain", "†": "evenement" };
+let lignes = [];
+function poser(o, defile) {
+  const j = $("journal"), bas = j.scrollHeight - j.scrollTop - j.clientHeight < 120;
+  const d = document.createElement("div");
+  if (o.bloc) {
+    d.className = "bloc";
+    if (o.couleur) d.style.borderLeftColor = o.couleur;
+    const b = document.createElement("b"); b.textContent = o.bloc; d.appendChild(b);
+    o.lignes.forEach((t) => { const x = document.createElement("div"); x.textContent = t; d.appendChild(x); });
+  } else {
+    d.className = "l " + (CLASSES[o.s] || "sys");
+    if (o.s !== "›") { const h = document.createElement("span"); h.className = "h"; h.textContent = o.h; d.appendChild(h); }
+    if (o.couleur && o.s !== "›") d.style.color = o.couleur;
+    if (o.nom) { const n = document.createElement("span"); n.className = "n"; n.textContent = o.nom + " : "; d.appendChild(n); }
+    d.appendChild(document.createTextNode(o.s === "›" || o.s === "»" ? o.t : `${o.s} ${o.t}`));
+  }
+  j.appendChild(d);
+  if (defile || bas) j.scrollTop = j.scrollHeight;
+}
+function retenir(o) {
+  lignes.push(o);
+  if (lignes.length > 400) lignes = lignes.slice(-300);
+  clearTimeout(retenir.m);
+  retenir.m = setTimeout(() => Stock.ecrire("journal", lignes), 800);
+}
+const UI = {
+  ligne(s, t, nom, couleur) {
+    const d = new Date();
+    const o = { s, t, nom: nom || "", couleur: couleur || null, h: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
+    poser(o, s === "›"); retenir(o);
+  },
+  bloc(titre, l, couleur) { const o = { bloc: titre, lignes: l, couleur: couleur || null }; poser(o, true); retenir(o); },
+  saisie_en_cours() { return $("texte").value.trim().length > 0; },
+  etat() {
+    $("activite").textContent = Vie.pause ? "en pause" : Vie.sommeil ? "dort" : (Vie.occupe ? "pense…" : "");
+    $("titre").textContent = AGENTS.length ? AGENTS.map((a) => a.nom).join(" · ") : "Automate";
+  },
+};
+
+// ---- saisie
+function ajuster() { const t = $("texte"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 128) + "px"; }
+$("texte").addEventListener("input", ajuster);
+$("texte").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $("saisie").requestSubmit(); } });
+$("saisie").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const v = $("texte").value; $("texte").value = ""; ajuster();
+  if (!Vie.demarree) { ouvrirReglages("Renseignez d'abord une clé OpenRouter, ou cochez le mode simulation."); return; }
+  envoyer(v); UI.etat();
+});
+document.querySelectorAll("#outils [data-cmd]").forEach((b) => b.addEventListener("click", () => { if (Vie.demarree) { envoyer(b.dataset.cmd); UI.etat(); } }));
+$("b-pause").addEventListener("click", () => {
+  Vie.pause = !Vie.pause;
+  $("b-pause").classList.toggle("actif", Vie.pause); $("b-pause").setAttribute("aria-pressed", String(Vie.pause));
+  $("b-pause").textContent = Vie.pause ? "Reprendre" : "Pause";
+  UI.ligne("○", Vie.pause ? "pause : elles ne pensent et ne parlent plus d'elles-mêmes, mais vous répondent." : "le fil reprend.");
+  UI.etat();
+});
+$("b-effacer").addEventListener("click", () => { lignes = []; Stock.oter("journal"); $("journal").textContent = ""; });
+
+// ---- réglages
+const CHAMPS = ["nom", "nom_2", "intervalle_secondes", "intervalle_duo_secondes", "temperature_dialogue", "part_initiatives"];
+const CASES = ["second_automate", "afficher_niveaux", "simulation"];
+function ouvrirReglages(avis) {
+  const c = Object.assign({}, DEFAUTS, Stock.lire("config") || {});
+  $("avis").textContent = avis || "";
+  $("r-cle").value = Stock.lire("cle") || "";
+  $("r-modele").value = c.modele || "";
+  CHAMPS.forEach((k) => { $("r-" + k).value = c[k]; });
+  CASES.forEach((k) => { $("r-" + k).checked = !!c[k]; });
+  $("r-ecran").checked = !!Stock.lire("ecran");
+  $("r-referentiel").value = Stock.lire("referentiel") || "";
+  const simples = new Set(CHAMPS.concat(CASES, ["modele"]));
+  const avance = {};
+  for (const k in (Stock.lire("config") || {})) if (!simples.has(k)) avance[k] = Stock.lire("config")[k];
+  $("r-avance").value = Object.keys(avance).length ? JSON.stringify(avance, null, 1) : "";
+  $("reglages").showModal();
+}
+$("b-reglages").addEventListener("click", () => ouvrirReglages(""));
+$("b-enregistrer").addEventListener("click", (ev) => {
+  let avance = {};
+  const brut = $("r-avance").value.trim();
+  if (brut) {
+    try { avance = JSON.parse(brut.replace(/[“”]/g, '"').replace(/[‘’]/g, "'")); if (!avance || typeof avance !== "object" || Array.isArray(avance)) throw new Error(); }
+    catch (x) { ev.preventDefault(); $("avis").textContent = "Les réglages avancés ne sont pas un JSON valide : rien n'a été enregistré."; $("avis").scrollIntoView(); return; }
+  }
+  const c = Object.assign({}, avance);
+  c.modele = $("r-modele").value.trim();
+  ["nom", "nom_2"].forEach((k) => { const v = $("r-" + k).value.trim(); if (v) c[k] = v; });
+  CHAMPS.slice(2).forEach((k) => { const v = parseFloat($("r-" + k).value.replace(",", ".")); if (Number.isFinite(v)) c[k] = v; });
+  CASES.forEach((k) => { c[k] = $("r-" + k).checked; });
+  tout_sauver();
+  Stock.ecrire("config", c);
+  Stock.ecrire("cle", $("r-cle").value.trim().replace(/^["“”']+|["“”']+$/g, ""));
+  Stock.ecrire("referentiel", $("r-referentiel").value);
+  Stock.ecrire("ecran", $("r-ecran").checked);
+  Stock.ecrire("journal", lignes);
+  setTimeout(() => location.reload(), 50);       // les réglages s'appliquent au redémarrage de la page
+});
+
+// ---- fichiers
+let surFichier = null;
+function choisirFichier(accept, suite) { surFichier = suite; const f = $("fichier"); f.accept = accept; f.value = ""; f.click(); }
+$("fichier").addEventListener("change", async () => { const f = $("fichier").files[0]; if (f && surFichier) surFichier(await f.text()); });
+$("b-ref-fichier").addEventListener("click", () => choisirFichier(".txt,text/plain", (t) => { $("r-referentiel").value = t; }));
+document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("click", () => {
+  tout_sauver();
+  const e = Stock.lire(b.dataset.export);
+  if (!e) { $("avis").textContent = "Aucune mémoire à exporter pour cet automate."; return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(e)], { type: "application/json" }));
+  a.download = b.dataset.export === "etat_1" ? "automate_etat.json" : "automate_etat_2.json";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}));
+document.querySelectorAll("[data-import]").forEach((b) => b.addEventListener("click", () => choisirFichier(".json,application/json", (t) => {
+  let e;
+  try { e = JSON.parse(t); if (!e || !Array.isArray(e.episodes)) throw new Error(); }
+  catch (x) { $("avis").textContent = "Ce fichier n'est pas une mémoire d'automate."; $("avis").scrollIntoView(); return; }
+  if (!confirm("Remplacer la mémoire actuelle de cet automate par celle du fichier ?")) return;
+  Vie.demarree = false;
+  Stock.ecrire(b.dataset.import, e);
+  location.reload();
+})));
+$("b-oubli").addEventListener("click", () => {
+  if (!confirm("Effacer définitivement la mémoire des deux automates ? Elles renaîtront sans aucun souvenir.")) return;
+  Vie.demarree = false;
+  ["etat_1", "etat_2", "journal"].forEach(Stock.oter);
+  location.reload();
+});
+
+// ---- vie de la page
+let verrou = null;
+async function garderEcran() {
+  if (!Stock.lire("ecran") || !("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+  try { verrou = await navigator.wakeLock.request("screen"); } catch (x) { /* refusé : sans conséquence */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { if (Vie.demarree) tout_sauver(); Stock.ecrire("journal", lignes); }
+  else { garderEcran(); tic(); }
+});
+window.addEventListener("pagehide", () => { if (Vie.demarree) tout_sauver(); Stock.ecrire("journal", lignes); });
+
+(function debut() {
+  lignes = Stock.lire("journal") || [];
+  lignes.forEach((o) => poser(o, true));
+  chargerConfig();
+  if (!CLE && !CONFIG.simulation) { UI.etat(); ouvrirReglages("Pour commencer, collez votre clé OpenRouter et l'identifiant du modèle, puis touchez Enregistrer."); return; }
+  demarrer();
+  UI.etat();
+  garderEcran();
+})();
+</script>
+</body>
+</html>

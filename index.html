@@ -92,6 +92,8 @@ input[type=checkbox] { width:1.15rem; height:1.15rem; }
       <label for="r-modele">Identifiant du modèle</label>
       <input id="r-modele" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="cognitivecomputations/dolphin-mistral-24b-venice-edition">
       <label class="ligne"><input id="r-simulation" type="checkbox"> Mode simulation (sans clé, pensées factices)</label>
+      <div class="rang"><button type="button" id="b-test">Tester la connexion</button></div>
+      <div id="test" class="aide" aria-live="polite"></div>
     </fieldset>
     <fieldset><legend>Personnages</legend>
       <div class="deux">
@@ -166,7 +168,7 @@ let CLE = "";
 
 function chargerConfig() {
   Object.assign(CONFIG, DEFAUTS, Stock.lire("config") || {});
-  CLE = Stock.lire("cle") || "";
+  CLE = nettoyerCle(Stock.lire("cle"));
   if (!CONFIG.modele) CONFIG.modele = "openrouter/free";
 }
 const V = () => Math.max(0.01, Number(CONFIG.vitesse) || 1);
@@ -239,8 +241,49 @@ async function _post(url, entetes, corps, delai = 120) {
     return await r.json();
   } catch (err) {
     if (err.name === "AbortError") throw new Error("délai dépassé");
+    if (err.code === undefined) {                  // la requête n'est pas arrivée jusqu'au serveur
+      const e2 = new Error("connexion impossible au serveur du modèle — touchez Réglages, puis « Tester la connexion »");
+      e2.reseau = true;
+      throw e2;
+    }
     throw err;
   } finally { clearTimeout(minuterie); }
+}
+
+// Une clé ne contient que des caractères simples : tout le reste (guillemets courbes, espaces,
+// retours à la ligne, caractères invisibles) vient d'un copier-coller et ferait échouer l'envoi.
+const nettoyerCle = (c) => String(c || "").replace(/[^\x21-\x7e]/g, "").replace(/^["']+|["']+$/g, "");
+
+// Diagnostic en trois temps : le serveur répond-il ? la clé est-elle acceptée ? le modèle existe-t-il ?
+async function diagnostiquer(url, cle, modele) {
+  const base = (url || DEFAUTS.url).replace(/\/+$/, ""), l = [];
+  const essai = async (chemin, entetes) => {
+    const ctl = new AbortController(), m = setTimeout(() => ctl.abort(), 20000);
+    try { return await fetch(base + chemin, { headers: entetes || {}, signal: ctl.signal }); } finally { clearTimeout(m); }
+  };
+  let liste = null;
+  try {
+    const r = await essai("/models");
+    if (r.ok) { liste = ((await r.json()).data || []).map((x) => x.id); l.push("✓ Le serveur du modèle répond depuis ce navigateur."); }
+    else l.push(`✗ Le serveur répond par une erreur ${r.status}.`);
+  } catch (x) {
+    l.push("✗ Ce navigateur n'arrive pas à joindre " + base.replace(/^https?:\/\//, "").split("/")[0]
+      + " : connexion coupée, ou requête bloquée (bloqueur de contenu, relais privé iCloud, VPN, réseau d'entreprise).");
+    return l;
+  }
+  if (!cle) l.push("✗ Aucune clé n'est renseignée.");
+  else if (!/^sk-or-/.test(cle)) l.push("✗ La clé ne commence pas par « sk-or- » : ce n'est pas une clé OpenRouter.");
+  else {
+    try {
+      const r = await essai("/key", { authorization: "Bearer " + cle });
+      if (r.ok) l.push("✓ La clé est acceptée.");
+      else if (r.status === 401) l.push("✗ La clé est refusée (erreur 401) : recopiez-la ou créez-en une nouvelle.");
+      else l.push(`? La clé n'a pas pu être vérifiée (erreur ${r.status}).`);
+    } catch (x) { l.push("✗ L'envoi de la clé échoue alors que le serveur répond : la requête authentifiée est bloquée par ce navigateur ou ce réseau."); }
+  }
+  if (liste && modele) l.push(liste.includes(modele) ? "✓ Le modèle existe." : `✗ Le modèle « ${modele} » est inconnu du serveur : vérifiez son identifiant.`);
+  else if (!modele) l.push("? Aucun modèle n'est renseigné : le routeur gratuit sera utilisé.");
+  return l;
 }
 
 async function _appel(entetes, messages, max_tokens, temperature) {
@@ -254,6 +297,10 @@ async function _appel(entetes, messages, max_tokens, temperature) {
   try {
     return await _post(url, entetes, corps);
   } catch (err) {
+    if (err.reseau) {                              // coupure passagère : une seconde tentative
+      await attendre(1.5);
+      return await _post(url, entetes, corps);
+    }
     if (err.code === 400 && corps.reasoning) {
       _sans_raisonnement = true;
       delete corps.reasoning;
@@ -1586,7 +1633,7 @@ if (typeof module !== "undefined") {
   module.exports = { CONFIG, DEFAUTS, AGENTS, SCENE, Vie, chargerConfig, demarrer, tic, un_tour, envoyer, tout_sauver, charger, sauver,
     orgasme_annonce, en_messages, _lire_referentiel, referentiel, piste_active, piste_du_referentiel, exciter, pres_de_l_orgasme,
     dialoguer, humain_parle, parler_a_l_autre, etat_en_lignes, souvenirs_en_lignes, incarner, tourner_vers, calmer, _json, _nettoyer,
-    duree_vecue, completer, etat_neuf, apaiser, estomper, pulsions, intervalle, _VAGUE, _parle, absence, errer, rever, s_endormir,
+    diagnostiquer, nettoyerCle, duree_vecue, completer, etat_neuf, apaiser, estomper, pulsions, intervalle, _VAGUE, _parle, absence, errer, rever, s_endormir,
     se_reveiller, evaluer_humain, tendance_humain, desir_pour_lui, now };
 }
 </script>
@@ -1700,11 +1747,20 @@ $("b-enregistrer").addEventListener("click", (ev) => {
   CASES.forEach((k) => { c[k] = $("r-" + k).checked; });
   tout_sauver();
   Stock.ecrire("config", c);
-  Stock.ecrire("cle", $("r-cle").value.trim().replace(/^["“”']+|["“”']+$/g, ""));
+  Stock.ecrire("cle", nettoyerCle($("r-cle").value));
   Stock.ecrire("referentiel", $("r-referentiel").value);
   Stock.ecrire("ecran", $("r-ecran").checked);
   Stock.ecrire("journal", lignes);
   setTimeout(() => location.reload(), 50);       // les réglages s'appliquent au redémarrage de la page
+});
+
+$("b-test").addEventListener("click", async () => {
+  const z = $("test");
+  z.textContent = "Test en cours…";
+  const c = Object.assign({}, DEFAUTS, Stock.lire("config") || {});
+  const l = await diagnostiquer(c.url, nettoyerCle($("r-cle").value), $("r-modele").value.trim());
+  z.textContent = "";
+  l.forEach((x) => { const d = document.createElement("div"); d.textContent = x; z.appendChild(d); });
 });
 
 // ---- fichiers
